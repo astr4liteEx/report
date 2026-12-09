@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # check.sh runs every check CI runs: vet, staticcheck, race tests, the
-# Rust and Python SDKs' lints and tests, govulncheck, and a smoke test of
-# the static release binary. CI calls only this script, so running it
+# Python SDK's lints and tests, govulncheck, and a smoke test of the
+# static release binary. CI calls only this script, so running it
 # locally is running CI.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -23,11 +23,9 @@ go test -race "${pkgs[@]}"
 echo "== the SDK on its own, as plugins get it"
 (cd sdk && GOWORK=off go vet ./... && GOWORK=off go test ./...)
 
-# The Rust and Python SDKs run the shared conformance cases in
-# testdata/sdk, check their types against schema/, and test an example
-# plugin against rpt built from this checkout.
-echo "== the Rust SDK"
-(cd sdk-rust && cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked -q)
+# The Python SDK runs the shared conformance cases in testdata/sdk,
+# checks its types against schema/, and tests an example plugin against
+# rpt built from this checkout.
 echo "== the Python SDK"
 # ruff and mypy are pinned here and run through uv (CI installs it).
 (cd sdk-python &&

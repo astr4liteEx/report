@@ -1,6 +1,6 @@
 # SDK conformance cases
 
-Cases every rpt SDK (Go in `sdk/`, Rust in `sdk-rust/`, Python in `sdk-python/`) runs in its tests, so the three read and write records the same way. An SDK for another language should run them too. All files are JSON.
+Cases every rpt SDK (Go in `sdk/`, Python in `sdk-python/`) runs in its tests, so both read and write records the same way. An SDK for another language should run them too. All files are JSON.
 
 - `stream.json`: reading a JSON Lines stream. Each case has an `input` string and, with `stop_at_error`, reads the way a writer or renderer does. `want` lists what the reader yields, in order: a record (`kind`, `raw` as received without its line end, 1-based `line`), a malformed line (`error_line`), or the error-level problem it stopped at (`stopped`, a record), after which nothing comes. The 16 MiB line limit is too big for a fixture; each SDK tests it on its own.
 - `set_member.json`: setting one member of a record. `in` is the record's text, `member` and `value` what to set; `want` is the exact text that results, or `error: true` when it must be refused. A value is written compact, object members sorted by name.

@@ -6,7 +6,7 @@ its own. The shared [record protocol](../../chainkit/docs/protocol.md) and
 adds what is specific to rpt: its environment, discovery details, report
 access, extension schemas and requirements. The rpt-owned record shapes live
 in [`schema/`](../schema). Optional SDKs implement the current protocol for
-[Go](../sdk), [Rust](../sdk-rust) and [Python](../sdk-python); see the
+[Go](../sdk) and [Python](../sdk-python); see the
 [plugin guide](plugin-guide.md).
 
 The shared pages describe the target for the rebuild; rpt and its SDKs may

@@ -33,14 +33,12 @@ package_validate() {
 		echo "release.sh: tag sdk/$tag must be on HEAD too" >&2
 		return 1
 	fi
-	# The Rust and Python SDKs carry rpt's version too, without the v.
+	# The Python SDK carries rpt's version too, without the v.
 	version=${tag#v}
-	for file in sdk-rust/Cargo.toml sdk-python/pyproject.toml; do
-		if ! grep -q "^version = \"$version\"\$" "$file"; then
-			echo "release.sh: $file must say version = \"$version\"" >&2
-			return 1
-		fi
-	done
+	if ! grep -q "^version = \"$version\"\$" sdk-python/pyproject.toml; then
+		echo "release.sh: sdk-python/pyproject.toml must say version = \"$version\"" >&2
+		return 1
+	fi
 	if ! grep -q "^__version__ = \"$version\"\$" sdk-python/src/rpt_sdk/__init__.py; then
 		echo "release.sh: sdk-python/src/rpt_sdk/__init__.py must say __version__ = \"$version\"" >&2
 		return 1
