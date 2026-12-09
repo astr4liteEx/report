@@ -13,17 +13,18 @@ import (
 	"github.com/charmbracelet/colorprofile"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/charmbracelet/x/term"
+
+	ckterm "github.com/astr4liteEx/chainkit/term"
 )
 
 // The terminal look: the terminal's own ANSI colours, so output follows
 // the user's theme. Only terminal output is styled; records are never.
 
 var (
-	grey    = lipgloss.Color("8")
-	magenta = lipgloss.Color("5")
-	red     = lipgloss.Color("1")
-	yellow  = lipgloss.Color("3")
-	blue    = lipgloss.Color("4")
+	grey   = lipgloss.Color("8")
+	yellow = lipgloss.Color("3")
+	red    = lipgloss.Color("1")
+	blue   = lipgloss.Color("4")
 
 	severityColors = map[string]color.Color{
 		"critical": red,
@@ -32,9 +33,6 @@ var (
 		"low":      blue,
 		"info":     grey,
 	}
-
-	dim  = lipgloss.NewStyle().Faint(true)
-	bold = lipgloss.NewStyle().Bold(true)
 )
 
 // ReadingWidth is the width prose is wrapped at, and rules drawn to.
@@ -60,51 +58,20 @@ func Width(w io.Writer) int {
 	return width
 }
 
-// Severity is a severity level in its colour; critical and high are bold.
-func Severity(level string) string {
-	c, ok := severityColors[level]
-	if !ok {
-		return CleanLine(level)
-	}
-	return lipgloss.NewStyle().Foreground(c).Bold(level == "critical" || level == "high").Render(level)
-}
-
-// Dim is secondary text.
-func Dim(s string) string { return dim.Render(Clean(s)) }
-
-// Bold is emphasised text.
-func Bold(s string) string { return bold.Render(Clean(s)) }
-
-// Rule is a grey rule width wide.
-func Rule(width int) string {
-	return lipgloss.NewStyle().Foreground(grey).Render(strings.Repeat("─", width))
-}
-
-// Markdown shows markdown as written, for reading: heading lines in
-// magenta, code fences dimmed, prose wrapped at ReadingWidth with no
-// padding, and code never wrapped, so it copies as written.
-func Markdown(md string) string {
-	h := lipgloss.NewStyle().Foreground(magenta).Bold(true)
-	var out []string
-	fence := ""
-	for _, l := range strings.Split(strings.TrimRight(Clean(md), "\n"), "\n") {
-		trimmed := strings.TrimLeft(l, " ")
-		switch {
-		case fence == "" && (strings.HasPrefix(trimmed, "```") || strings.HasPrefix(trimmed, "~~~")):
-			fence = trimmed[:3]
-			out = append(out, dim.Render(l))
-		case fence != "" && strings.HasPrefix(trimmed, fence):
-			fence = ""
-			out = append(out, dim.Render(l))
-		case fence != "":
-			out = append(out, l)
-		case strings.HasPrefix(l, "#"):
-			out = append(out, h.Render(l))
-		default:
-			out = append(out, ansi.Wordwrap(l, ReadingWidth, ""))
+// NewStyle decides once how text on w is drawn: plain off a terminal or
+// on TERM=dumb, attributes only under NO_COLOR, and colours otherwise.
+func NewStyle(w io.Writer) ckterm.Style {
+	mode := ckterm.Plain
+	if f, ok := w.(*os.File); ok && term.IsTerminal(f.Fd()) {
+		mode = ckterm.Color
+		if os.Getenv("NO_COLOR") != "" {
+			mode = ckterm.Attributes
+		}
+		if os.Getenv("TERM") == "dumb" {
+			mode = ckterm.Plain
 		}
 	}
-	return strings.Join(out, "\n")
+	return ckterm.Style{Mode: mode, Width: Width(w)}
 }
 
 // A ReadingView prints records for reading, each between grey rules: one
@@ -112,43 +79,35 @@ func Markdown(md string) string {
 // so one rule separates two.
 type ReadingView struct {
 	w     io.Writer
+	style ckterm.Style
 	count int
 }
 
 // NewReadingView prints reading views on w, a terminal.
-func NewReadingView(w io.Writer) *ReadingView { return &ReadingView{w: Styled(w)} }
+func NewReadingView(w io.Writer) *ReadingView {
+	return &ReadingView{w: Styled(w), style: NewStyle(w)}
+}
 
 // Record prints one record: its ID and title, a line of facts (already
 // styled), and its markdown body.
 func (v *ReadingView) Record(id, title, facts, body string) error {
-	head := bold.Render(CleanLine(id + "  " + title))
+	head := v.style.Bold(id + "  " + title)
 	if facts != "" {
 		head += "\n" + facts
 	}
-	rule := Rule(max(ReadingWidth, lipgloss.Width(head)))
+	rule := v.style.Rule(max(ReadingWidth, lipgloss.Width(head)))
 	var b strings.Builder
 	if v.count == 0 {
 		b.WriteString(rule + "\n")
 	}
 	b.WriteString(head + "\n" + rule + "\n")
 	if body = strings.TrimSpace(body); body != "" {
-		b.WriteString("\n" + Markdown(body) + "\n\n")
+		b.WriteString("\n" + v.style.Markdown(body) + "\n\n")
 	}
 	b.WriteString(rule + "\n")
 	v.count++
 	_, err := io.WriteString(v.w, b.String())
 	return err
-}
-
-// Facts joins a record's facts, dimmed, with " · " between.
-func Facts(parts ...string) string {
-	var kept []string
-	for _, p := range parts {
-		if p != "" {
-			kept = append(kept, p)
-		}
-	}
-	return strings.Join(kept, dim.Render("  ·  "))
 }
 
 // Box is a rounded box with a border in warning yellow, for a question.
@@ -202,9 +161,9 @@ func (d *Diagnostics) Print(p Diagnostic) {
 		level += "[" + p.Rule + "]"
 	}
 	var b strings.Builder
-	b.WriteString(style.Render(level) + " " + bold.Render(Clean(p.Message)) + "\n")
+	b.WriteString(style.Render(level) + " " + lipgloss.NewStyle().Bold(true).Render(ckterm.CleanBlock(p.Message)) + "\n")
 	if p.Path != "" {
-		loc := CleanLine(p.Path)
+		loc := ckterm.CleanLine(p.Path)
 		if p.Line > 0 {
 			loc += fmt.Sprintf(":%d", p.Line)
 			if p.Column > 0 {
@@ -218,7 +177,7 @@ func (d *Diagnostics) Print(p Diagnostic) {
 		pad := strings.Repeat(" ", len(num))
 		bar := gutterStyle.Render("|")
 		b.WriteString(pad + "  " + bar + "\n")
-		b.WriteString(" " + gutterStyle.Render(num) + " " + bar + " " + CleanLine(src) + "\n")
+		b.WriteString(" " + gutterStyle.Render(num) + " " + bar + " " + ckterm.CleanLine(src) + "\n")
 		if p.Column > 0 && p.Column <= len(src)+1 {
 			n := 1
 			if p.End >= p.Column {
@@ -226,7 +185,7 @@ func (d *Diagnostics) Print(p Diagnostic) {
 			}
 			// The caret sits under the column's character, counted in
 			// screen cells, as the line shows.
-			b.WriteString(pad + "  " + bar + " " + strings.Repeat(" ", ansi.StringWidth(CleanLine(src[:p.Column-1]))) + style.Render(strings.Repeat("^", n)) + "\n")
+			b.WriteString(pad + "  " + bar + " " + strings.Repeat(" ", ansi.StringWidth(ckterm.CleanLine(src[:p.Column-1]))) + style.Render(strings.Repeat("^", n)) + "\n")
 		}
 	}
 	b.WriteString("\n")

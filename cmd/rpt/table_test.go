@@ -34,6 +34,51 @@ func TestTablePassesRecordsOnOffATerminal(t *testing.T) {
 	}
 }
 
+// table is a filter: an upstream problem is data, not this command's
+// result, so it passes through and the exit status stays 0.
+func TestTablePassesUpstreamProblemsOn(t *testing.T) {
+	fixture(t)
+	const upstream = `{"kind":"problem","command":"up","path":"a.md","level":"error","rule":"r","message":"upstream failed"}` + "\n"
+	code, out, _ := rpt(t, upstream, "table")
+	if code != 0 || out != upstream {
+		t.Errorf("pipe: exit %d %q", code, out)
+	}
+	code, out, _ = rpt(t, upstream, "--json", "table")
+	if code != 0 || out != upstream {
+		t.Errorf("--json: exit %d %q", code, out)
+	}
+	// The command's own malformed input still fails, and the upstream
+	// error is still passed on.
+	code, out, errOut := rpt(t, upstream+"oops\n", "table")
+	recs, problems := recordLines(out)
+	if code != 1 || len(recs) != 0 || len(problems) != 2 || !strings.Contains(problems[0], "upstream failed") || !strings.Contains(problems[1], `"line":2`) || !strings.Contains(errOut, "-:2") {
+		t.Errorf("malformed: exit %d %q %q", code, out, errOut)
+	}
+}
+
+func TestTableOnATerminalPassesUpstreamErrorsOn(t *testing.T) {
+	fixture(t)
+	onATerminal(t)
+	code, out, errOut := rpt(t, tableIn+`{"kind":"problem","command":"up","path":"a.md","level":"error","rule":"r","message":"upstream failed"}`+"\n", "table")
+	out = ansi.Strip(out)
+	if code != 0 || !strings.Contains(out, "SQLi") || !strings.Contains(errOut, "upstream failed") {
+		t.Errorf("exit %d\n%s\n%s", code, out, errOut)
+	}
+}
+
+func TestTableDescribesItselfAsAFilter(t *testing.T) {
+	fixture(t)
+	code, out, _ := rpt(t, "", "table", "--describe")
+	recs := records(t, out)
+	if code != 0 || len(recs) != 1 {
+		t.Fatalf("exit %d %q", code, out)
+	}
+	roles, _ := recs[0]["roles"].([]any)
+	if len(roles) != 1 || roles[0] != "filter" || !strings.Contains(recs[0]["summary"].(string), "pass them on unchanged elsewhere") {
+		t.Errorf("description = %v", recs[0])
+	}
+}
+
 func TestTableOnATerminal(t *testing.T) {
 	fixture(t)
 	onATerminal(t)

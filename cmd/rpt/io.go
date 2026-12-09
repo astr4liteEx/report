@@ -12,6 +12,8 @@ import (
 
 	"github.com/spf13/cobra"
 
+	ckterm "github.com/astr4liteEx/chainkit/term"
+
 	"github.com/astr4liteEx/rpt/internal/cli"
 	"github.com/astr4liteEx/rpt/internal/report"
 	"github.com/astr4liteEx/rpt/sdk"
@@ -308,7 +310,7 @@ func (e *env) checkRevs(ifRev []string, revs map[string]string) error {
 func (e *env) confirm(what []string) bool {
 	var lines []string
 	for _, w := range what {
-		lines = append(lines, cli.CleanLine(w))
+		lines = append(lines, ckterm.CleanLine(w))
 	}
 	fmt.Fprintln(e.stderr, cli.Box("Remove:\n  "+strings.Join(lines, "\n  ")))
 	fmt.Fprint(e.stderr, "Remove? [y/N] ")

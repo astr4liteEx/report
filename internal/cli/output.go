@@ -13,6 +13,8 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"charm.land/lipgloss/v2/table"
+
+	ckterm "github.com/astr4liteEx/chainkit/term"
 )
 
 // Column is one column of a terminal table: its header and the record's
@@ -33,6 +35,7 @@ type Column struct {
 // isn't feeding another program.
 type Output struct {
 	w      io.Writer
+	style  ckterm.Style
 	tables bool
 	rows   map[string][][]string
 	recs   map[string][]map[string]any
@@ -44,7 +47,7 @@ type Output struct {
 // NewOutput writes JSON Lines when jsonFlag is set or w isn't a terminal,
 // otherwise tables.
 func NewOutput(w io.Writer, terminal, jsonFlag bool) *Output {
-	return &Output{w: w, tables: terminal && !jsonFlag, rows: map[string][][]string{}, recs: map[string][]map[string]any{}}
+	return &Output{w: w, style: NewStyle(w), tables: terminal && !jsonFlag, rows: map[string][][]string{}, recs: map[string][]map[string]any{}}
 }
 
 // Write writes one record.
@@ -85,7 +88,7 @@ func (o *Output) Render(raw []byte) error {
 			return o.writeRow(m)
 		}
 	}
-	o.others = append(o.others, CleanLine(string(raw)))
+	o.others = append(o.others, ckterm.CleanLine(string(raw)))
 	return nil
 }
 
@@ -132,7 +135,7 @@ func (o *Output) Flush() error {
 		}
 		out.WriteString(t.Render() + "\n")
 		if c.kind == "finding" {
-			out.WriteString(SeverityTotals(o.Severities)(o.recs[c.kind]) + "\n")
+			out.WriteString(o.severityTotals(o.recs[c.kind]) + "\n")
 		}
 	}
 	for _, l := range o.others {
@@ -169,32 +172,30 @@ func (o *Output) writeRow(rec any) error {
 	return nil
 }
 
-// SeverityTotals is a findings table's totals line: how many, then each
+// severityTotals is a findings table's totals line: how many, then each
 // level in its colour with its count, in the order given, then any level
 // not given.
-func SeverityTotals(order []string) func([]map[string]any) string {
-	return func(recs []map[string]any) string {
-		count := map[string]int{}
-		var extra []string
-		for _, m := range recs {
-			s, _ := m["severity"].(string)
-			if count[s] == 0 && !slices.Contains(order, s) && !slices.Contains(extra, s) {
-				extra = append(extra, s)
-			}
-			count[s]++
+func (o *Output) severityTotals(recs []map[string]any) string {
+	count := map[string]int{}
+	var extra []string
+	for _, m := range recs {
+		s, _ := m["severity"].(string)
+		if count[s] == 0 && !slices.Contains(o.Severities, s) && !slices.Contains(extra, s) {
+			extra = append(extra, s)
 		}
-		noun := "findings"
-		if len(recs) == 1 {
-			noun = "finding"
-		}
-		parts := []string{dim.Render(fmt.Sprintf("%d %s", len(recs), noun))}
-		for _, s := range append(slices.Clone(order), extra...) {
-			if count[s] > 0 {
-				parts = append(parts, Severity(s)+dim.Render(fmt.Sprintf(" %d", count[s])))
-			}
-		}
-		return strings.Join(parts, dim.Render(" · "))
+		count[s]++
 	}
+	noun := "findings"
+	if len(recs) == 1 {
+		noun = "finding"
+	}
+	parts := []string{o.style.Faint(fmt.Sprintf("%d %s", len(recs), noun))}
+	for _, s := range append(slices.Clone(o.Severities), extra...) {
+		if count[s] > 0 {
+			parts = append(parts, o.style.Severity(s)+o.style.Faint(fmt.Sprintf(" %d", count[s])))
+		}
+	}
+	return strings.Join(parts, o.style.Faint(" · "))
 }
 
 // cell renders one JSON value for a table, on one line and cleaned.
@@ -213,7 +214,7 @@ func cell(v any) string {
 	default:
 		s = fmt.Sprint(v)
 	}
-	return CleanLine(s)
+	return ckterm.CleanLine(s)
 }
 
 // jsonMap returns rec's JSON object form.
