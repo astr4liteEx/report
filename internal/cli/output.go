@@ -130,7 +130,7 @@ func (o *Output) Flush() error {
 				}
 				return s
 			})
-		if w := Width(o.w); w > 0 && lipgloss.Width(t.Render()) > w {
+		if w := ckterm.Width(o.w); w > 0 && lipgloss.Width(t.Render()) > w {
 			t = t.Width(w)
 		}
 		out.WriteString(t.Render() + "\n")

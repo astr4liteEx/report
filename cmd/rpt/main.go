@@ -34,10 +34,10 @@ type env struct {
 	stdin          io.Reader
 	stdout, stderr io.Writer
 	log            *slog.Logger
-	diag           *cli.Diagnostics // problems on a terminal's stderr; nil elsewhere
-	reportFlag     string           // --report
-	json           bool             // --json
-	command        string           // the command running, "scope match"
+	diag           *ckterm.Diagnostics // problems on a terminal's stderr; nil elsewhere
+	reportFlag     string              // --report
+	json           bool                // --json
+	command        string              // the command running, "scope match"
 	out            *cli.Output
 	err            error // what the command running returned
 	pluginCode     int   // a plugin's exit code, when one ran
@@ -67,8 +67,9 @@ const exitConflict = 3
 func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	e := &env{stdin: stdin, stdout: stdout, stderr: stderr, log: cli.NewLogger(stderr)}
 	if isTerminal(stderr) {
-		e.diag = cli.NewDiagnostics(stderr)
-		defer e.diag.Totals()
+		e.diag = ckterm.NewDiagnostics(stderr, cli.NewStyle(stderr), "")
+		e.diag.Tool, e.diag.Terminal = "rpt", true
+		defer func() { _ = e.diag.Totals() }()
 	}
 	e.globalsFromArgs(args)
 	args = redirectHelp(args)

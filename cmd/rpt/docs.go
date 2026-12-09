@@ -69,8 +69,8 @@ func (e *env) docGet(k *report.Kind) *cobra.Command {
 			}
 			o := report.RecordOpts{Lines: lines, Assets: assets}
 			reading := e.out.Table() && len(ids) > 0 && !table
-			view := cli.NewReadingView(e.stdout)
 			style := cli.NewStyle(e.stdout)
+			view := ckterm.NewReadingView(e.stdout, style)
 			for _, d := range docs {
 				if reading {
 					if err := view.Record(d.ID, d.Title, facts(d, style), d.Body()); err != nil {
