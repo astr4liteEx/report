@@ -1,0 +1,5 @@
+{"kind":"report","schema_version":3,"severities":["high"],"sections":[{"key":"poc","heading":"PoC"}],"order":["P-001","findings"],"summary":{"high":1},"scope":[{"kind":"scope","id":"S-12","host":"192.0.2.1","extra":"keep"}],"findings":[{"kind":"finding","id":"F-001","title":"Example","severity":"high","targets":[{"scope":"S-12","row":{"kind":"scope","id":"S-12","host":"192.0.2.1"},"x-keep":true}],"x-extra":{"kind":"finding","title":"not an embedded record"}}],"pages":[{"kind":"page","id":"P-001","title":"Intro","body":"Text"}],"x-extra":{"kind":"scope","id":"opaque"}}
+{"kind":"problem","path":"findings/example.md","line":2,"rule":"title","level":"warning","message":"Example","command":"validate","x-extra":{"n":12345678901234567890}}
+{"kind":"command","name":"example","source":"plugin","summary":"Example","roles":["writer"],"requires":{"schema_version":{"min":3,"max":3},"format":{"min":2}}}
+{"kind":"version","version":"dev","schema_version":3,"format":2}
+{ "kind" : "x-example", "schema_version" : 99, "x" : {"kind":"finding"} }

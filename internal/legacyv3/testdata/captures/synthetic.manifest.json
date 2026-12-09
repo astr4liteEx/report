@@ -1,0 +1,20 @@
+{
+  "producer": "rpt",
+  "producer_commit": "533da4e98c411f68408b95becdd398df80a444fc",
+  "capture_sha256": "301a42dbc4484fbf09593c10a1ef3ef655de9e604f3a9ce6a516e89fb6795e95",
+  "records": [
+    {"line": 1, "origin": "rpt"},
+    {"line": 2, "origin": "rpt"},
+    {
+      "line": 3,
+      "origin": "rpt",
+      "review": "Synthetic example: the extension reads findings and problems.",
+      "schema_versions": {
+        "finding": {"min": 3, "max": 3},
+        "problem": {"min": 1, "max": 1}
+      }
+    },
+    {"line": 4, "origin": "rpt"},
+    {"line": 5, "origin": "unchanged"}
+  ]
+}

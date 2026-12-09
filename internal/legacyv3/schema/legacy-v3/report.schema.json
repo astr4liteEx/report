@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/astr4liteEx/rpt/schema/report.schema.json",
+  "title": "rpt report record",
+  "description": "The whole render-ready document emitted by rpt assemble, as one record on one line.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "report"
+    },
+    "schema_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "severities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The report's severity levels, most severe first."
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/section"
+      },
+      "description": "The report's sections in the order rpt writes them: the fixed ones with this report's headings, then the custom ones it requires, as rpt config get gives them."
+    },
+    "order": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The report's parts in reading order: each page's ID, and findings where the findings go."
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "description": "Finding count per severity level."
+    },
+    "scope": {
+      "type": "array",
+      "items": {
+        "$ref": "scope.schema.json"
+      },
+      "description": "Every scope row."
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "finding.schema.json"
+      },
+      "description": "Findings by severity, then ID; each target carries its row, links name files by absolute path, and assets is set."
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "$ref": "page.schema.json"
+      },
+      "description": "Pages in order, links naming files by absolute path, assets set."
+    }
+  },
+  "required": [
+    "kind",
+    "schema_version",
+    "severities",
+    "sections",
+    "order",
+    "summary",
+    "scope",
+    "findings",
+    "pages"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "section": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "The key a finding's sections use: description, remediation, poc, or a custom section's heading."
+        },
+        "heading": {
+          "type": "string",
+          "description": "The heading this report gives the section, for a reader."
+        }
+      },
+      "required": [
+        "key",
+        "heading"
+      ],
+      "additionalProperties": true,
+      "description": "One finding section: the key a finding's sections use and the heading this report gives it."
+    }
+  }
+}

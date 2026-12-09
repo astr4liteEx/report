@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/astr4liteEx/chainkit/schema/problem.schema.json",
+  "title": "chainkit problem record",
+  "description": "A problem found by a tool. Newly produced problems go to stdout as records and to stderr as text; upstream problems pass through unchanged.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "problem"
+    },
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Version of the problem kind; absent means 1."
+    },
+    "path": {
+      "type": "string",
+      "description": "File or other input the problem is in; - for stdin. Absent when not known."
+    },
+    "line": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "1-based line, when known."
+    },
+    "column": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "1-based byte offset in the line, when known."
+    },
+    "end_column": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "1-based inclusive ending byte offset, when known."
+    },
+    "rule": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "The broken rule, prefixed by its check or area."
+    },
+    "level": {
+      "enum": ["error", "warning"]
+    },
+    "message": {
+      "type": "string"
+    },
+    "command": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "The name of the tool that created the problem; never changed downstream."
+    },
+    "suggestions": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Suggested replacements, best first."
+    },
+    "rev": {
+      "type": "string",
+      "description": "The revision of the item as read, for a conditional fix."
+    }
+  },
+  "required": ["kind", "rule", "level", "message", "command"],
+  "additionalProperties": true
+}

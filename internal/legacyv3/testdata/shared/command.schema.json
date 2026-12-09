@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/astr4liteEx/chainkit/schema/command.schema.json",
+  "title": "chainkit command record",
+  "description": "A built-in command or extension listed by help --json, with its --describe members.",
+  "type": "object",
+  "properties": {
+    "kind": {"const": "command"},
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Version of the command kind; absent means 1."
+    },
+    "name": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "The command name, or the extension name without the tool prefix."
+    },
+    "source": {
+      "enum": ["builtin", "extension"]
+    },
+    "path": {
+      "type": "string",
+      "description": "An extension's absolute path, when known."
+    },
+    "shadowed": {
+      "type": "boolean",
+      "description": "An extension hidden by a built-in of the same name."
+    },
+    "incompatible": {
+      "type": "boolean",
+      "description": "An extension whose requirements do not match this tool."
+    },
+    "summary": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "One line describing the command."
+    },
+    "usage": {"type": "string"},
+    "version": {
+      "type": "string",
+      "description": "The extension's own version."
+    },
+    "input": {"$ref": "#/$defs/dataType"},
+    "output": {"$ref": "#/$defs/dataType"},
+    "reads": {"$ref": "#/$defs/kinds"},
+    "emits": {"$ref": "#/$defs/kinds"},
+    "roles": {"$ref": "#/$defs/roles"},
+    "schemas": {"$ref": "#/$defs/schemas"},
+    "requires": {"$ref": "#/$defs/requires"}
+  },
+  "required": ["kind", "name", "source", "summary"],
+  "additionalProperties": true,
+  "$defs": {
+    "requires": {
+      "type": "object",
+      "description": "Versions of host output kinds and, for rpt, the report format the extension works with. A missing requirement is unconstrained; unrecognized requirement or range members make compatibility unknown.",
+      "properties": {
+        "schema_version": false,
+        "schema_versions": {
+          "type": "object",
+          "description": "Host-emitted kind name to required inclusive version range. Missing or unknown host versions are incompatible.",
+          "propertyNames": {"pattern": "\\S"},
+          "additionalProperties": {"$ref": "#/$defs/range"}
+        },
+        "format": {
+          "$ref": "#/$defs/range",
+          "description": "rpt report-format versions."
+        }
+      },
+      "additionalProperties": true
+    },
+    "range": {
+      "type": "object",
+      "description": "Inclusive positive integer min and max; either bound may be absent. A min greater than max is invalid and must also be checked by the consumer.",
+      "properties": {
+        "min": {"type": "integer", "minimum": 1},
+        "max": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": true
+    },
+    "schemas": {
+      "type": "object",
+      "description": "JSON Schemas for extension-owned x- names.",
+      "properties": {
+        "finding": {
+          "type": "object",
+          "additionalProperties": {"type": ["object", "boolean"]},
+          "description": "Finding frontmatter key to schema for its value."
+        },
+        "page": {
+          "type": "object",
+          "additionalProperties": {"type": ["object", "boolean"]},
+          "description": "Page frontmatter key to schema for its value."
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": {"type": ["object", "boolean"]},
+          "description": "Scope column to schema for its value."
+        },
+        "config": {
+          "type": ["object", "boolean"],
+          "description": "Schema for the extension's own configuration section."
+        },
+        "kinds": {
+          "type": "object",
+          "additionalProperties": {"type": ["object", "boolean"]},
+          "description": "Extension-owned record kind to schema for the whole record."
+        }
+      },
+      "additionalProperties": true
+    },
+    "description": {
+      "type": "object",
+      "description": "The object returned by --describe.",
+      "properties": {
+        "summary": {"type": "string", "pattern": "\\S"},
+        "usage": {"type": "string"},
+        "version": {"type": "string"},
+        "input": {"$ref": "#/$defs/dataType"},
+        "output": {"$ref": "#/$defs/dataType"},
+        "reads": {"$ref": "#/$defs/kinds"},
+        "emits": {"$ref": "#/$defs/kinds"},
+        "roles": {"$ref": "#/$defs/roles"},
+        "schemas": {"$ref": "#/$defs/schemas"},
+        "requires": {"$ref": "#/$defs/requires"}
+      },
+      "required": ["summary"],
+      "additionalProperties": true
+    },
+    "roles": {
+      "type": "array",
+      "description": "Roles whose promises the command keeps (protocol P2.1–P2.6).",
+      "items": {
+        "enum": ["source", "filter", "converter", "checker", "sink", "renderer"]
+      },
+      "uniqueItems": true
+    },
+    "kinds": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "\\S"}
+    },
+    "dataType": {
+      "type": "string",
+      "description": "records, or lowercase <format>[/<tool>].",
+      "pattern": "^[a-z0-9][a-z0-9+._-]*(/[a-z0-9][a-z0-9+._-]*)?$"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "producer": "rpt",
+  "producer_commit": "533da4e98c411f68408b95becdd398df80a444fc",
+  "capture_sha256": "e41ed9abbb92b3b51463ac734979cf04b4f30049e92b8c7ded0bb4b6dcc0f2aa",
+  "records": [
+    {"line": 1, "origin": "rpt"},
+    {"line": 2, "origin": "rpt"},
+    {"line": 3, "origin": "rpt"}
+  ]
+}
