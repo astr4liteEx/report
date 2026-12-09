@@ -138,6 +138,30 @@ func TestAddRefusesATakenOrDuplicatedID(t *testing.T) {
 	}
 }
 
+func TestAddAndReplaceRefuseInvalidTargetProtocols(t *testing.T) {
+	for _, protocol := range []string{"icmp", "sctp", "TCP"} {
+		t.Run(protocol, func(t *testing.T) {
+			m := fixture(t, nil)
+			dr := Draft{Title: "Bad", Severity: "low", Targets: []Target{
+				{Scope: "S-20", Protocol: "tcp"},
+				{Scope: "S-20", Protocol: protocol},
+			}}
+			for _, write := range []func() error{
+				func() error { _, err := m.Add(FindingKind, dr); return err },
+				func() error { _, err := m.Replace(FindingKind, "F-003", dr); return err },
+			} {
+				err := write()
+				if !isRefusal(err) || !strings.Contains(err.Error(), "protocol") {
+					t.Errorf("got %v", err)
+				}
+				if len(m.Changed()) != 0 {
+					t.Error("a refused write changed a file")
+				}
+			}
+		})
+	}
+}
+
 func TestRenameMovesAFileNamedForTheID(t *testing.T) {
 	m := fixture(t, map[string]string{"findings/F-007-thing.md": "---\nid: F-007\ntitle: Thing\ntargets: []\nseverity: low\n---\n"})
 	d, _ := m.Get(FindingKind, "F-007")

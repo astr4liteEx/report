@@ -230,8 +230,27 @@ func sortedExtra(m map[string]jsontext.Value) ([]KeyValue, error) {
 	return out, nil
 }
 
-// FindingDraft is the draft a finding record describes.
-func FindingDraft(f sdk.Finding) (Draft, error) {
+// FindingDraft is the draft a finding record describes. A protocol member
+// must be tcp or udp when present, including on records that would otherwise
+// lose an empty or null value when decoded into the SDK's string field.
+func FindingDraft(raw jsontext.Value) (Draft, error) {
+	var f sdk.Finding
+	if err := json.Unmarshal(raw, &f); err != nil {
+		return Draft{}, err
+	}
+	var members struct {
+		Targets []struct {
+			Protocol jsontext.Value `json:"protocol"`
+		} `json:"targets"`
+	}
+	if err := json.Unmarshal(raw, &members); err != nil {
+		return Draft{}, err
+	}
+	for i, t := range members.Targets {
+		if len(t.Protocol) > 0 && !validProtocol(f.Targets[i].Protocol) {
+			return Draft{}, fmt.Errorf("target %d: protocol %s is not tcp or udp", i+1, t.Protocol)
+		}
+	}
 	dr := Draft{ID: f.ID, Title: f.Title, Severity: string(f.Severity), Evidence: f.Evidence}
 	var err error
 	if dr.Extra, err = sortedExtra(f.Extra); err != nil {

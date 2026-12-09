@@ -174,10 +174,7 @@ func (e *env) addFromStdin(k *report.Kind, w *writeFlags) error {
 					dr, err = report.PageDraft(p)
 				}
 			} else {
-				var f sdk.Finding
-				if err = json.Unmarshal(rec.Raw, &f); err == nil {
-					dr, err = report.FindingDraft(f)
-				}
+				dr, err = report.FindingDraft(rec.Raw)
 			}
 			if err != nil {
 				b.refused = append(b.refused, report.Problem{Path: report.StreamPath, Line: rec.Line, Rule: ruleInput, Level: report.Error, Message: fmt.Sprintf("%s: %v", k.Name, err)})

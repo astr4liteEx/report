@@ -213,6 +213,9 @@ func targets(n *yaml.Node, line func(*yaml.Node) int) ([]Target, error) {
 				t.Host, err = str(val)
 			case "protocol":
 				t.Protocol, err = str(val)
+				if err == nil && !validProtocol(t.Protocol) {
+					err = fmt.Errorf("%q is not tcp or udp", t.Protocol)
+				}
 			case "port":
 				var p string
 				if p, err = str(val); err == nil && p != "" {
@@ -230,4 +233,8 @@ func targets(n *yaml.Node, line func(*yaml.Node) int) ([]Target, error) {
 		out = append(out, t)
 	}
 	return out, nil
+}
+
+func validProtocol(protocol string) bool {
+	return protocol == "tcp" || protocol == "udp"
 }

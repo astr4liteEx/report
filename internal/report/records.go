@@ -133,11 +133,10 @@ func (m *Model) apply(r Record, id string) (claim, string, error) {
 			}
 			dr, err = PageDraft(p)
 		} else {
-			var f sdk.Finding
-			if err := decode(&f); err != nil {
-				return c, "", err
+			dr, err = FindingDraft(r.Raw)
+			if err != nil {
+				return c, "", fmt.Errorf("%w: %s: %v", errInput, r.Kind, err)
 			}
-			dr, err = FindingDraft(f)
 		}
 		if err != nil {
 			return c, "", fmt.Errorf("%w: %v", errInput, err)

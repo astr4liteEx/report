@@ -107,7 +107,8 @@ A finding is always attributed to scope: each target names the `scope.csv` row i
 | --- | --- |
 | `scope` | Required: the ID of the scope row. |
 | `host` | Only for a range row (a CIDR or `*.domain`), to say where inside it, such as `10.0.1.7` in `10.0.1.0/24`. Absent, the target is the whole range. Not allowed on a row that is one asset: the row already says which. |
-| `port`, `protocol` | Optional. When the row has a port or protocol, the target's must equal it. |
+| `port` | Optional, from 1 to 65535. When the row has a port, the target's must equal it. |
+| `protocol` | Optional: `tcp` or `udp`. When the row has a protocol, the target's must equal it. Omit it when unknown; an empty or null value is not valid. |
 
 Unknown keys in a target are kept, like unknown frontmatter keys. A finding found on many hosts lists one target per host, or the whole range once.
 
@@ -140,7 +141,7 @@ A page has an `id` (`P-` and at least three digits), a `title`, an optional `evi
 
 | Rule | Level | Checks |
 | --- | --- | --- |
-| `readable` | error | Each file parses: valid YAML frontmatter with no reserved key, valid CSV. |
+| `readable` | error | Each file parses: valid YAML frontmatter with no reserved key and only `tcp` or `udp` as a target protocol, valid CSV. |
 | `findingID` | error | Every finding has an `id` of the form `F-NNN`, and no two share one. The message names the next free ID. |
 | `title` | error | Every finding has a title. |
 | `knownSeverity` | error | Every severity is one of the config's `severities`. |
