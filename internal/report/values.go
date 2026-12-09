@@ -119,11 +119,12 @@ func readNode(dec *jsontext.Decoder) (*yaml.Node, error) {
 			if err != nil {
 				return nil, err
 			}
+			key := k.String() // The next decoder call invalidates k.
 			v, err := readNode(dec)
 			if err != nil {
 				return nil, err
 			}
-			n.Content = append(n.Content, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: k.String()}, v)
+			n.Content = append(n.Content, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: key}, v)
 		}
 		_, err := dec.ReadToken()
 		return n, err

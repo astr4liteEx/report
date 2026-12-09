@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -85,6 +86,35 @@ func TestAddFromStdinPassesOtherRecords(t *testing.T) {
 	lines := strings.Split(strings.TrimSpace(out), "\n")
 	if code != 0 || len(lines) != 2 || lines[0] != `{"kind":"note", "keep":  "spacing"}` || records(t, lines[1])[0]["id"] != "F-004" {
 		t.Errorf("exit %d %s %s", code, out, errOut)
+	}
+}
+
+func TestFindingAddPreservesNestedExtraMembers(t *testing.T) {
+	fixture(t)
+	stdin := `{"kind":"finding","title":"Nested extras","severity":"high","targets":[{"scope":"S-12","x-target":{"source":{"id":"src"},"flags":[true,{"port":443}]}}],"x-kb":{"id":"abc","slug":"d","items":[{"name":"first","nested":{"key":"value"}},null,42],"enabled":true}}`
+	want := records(t, stdin)[0]
+
+	code, out, errOut := rpt(t, stdin+"\n", "finding", "add")
+	if code != 0 {
+		t.Fatalf("finding add: exit %d: %s %s", code, out, errOut)
+	}
+	added := records(t, out)
+	if len(added) != 1 || added[0]["id"] != "F-004" {
+		t.Fatalf("finding add: %s", out)
+	}
+
+	code, out, errOut = rpt(t, "", "finding", "get", "F-004")
+	if code != 0 {
+		t.Fatalf("finding get: exit %d: %s %s", code, out, errOut)
+	}
+	saved := records(t, out)
+	if len(saved) != 1 {
+		t.Fatalf("finding get: %s", out)
+	}
+	for _, key := range []string{"x-kb", "targets"} {
+		if !reflect.DeepEqual(added[0][key], want[key]) || !reflect.DeepEqual(saved[0][key], want[key]) {
+			t.Errorf("%s: added %#v, saved %#v, want %#v", key, added[0][key], saved[0][key], want[key])
+		}
 	}
 }
 

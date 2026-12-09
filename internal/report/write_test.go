@@ -214,6 +214,28 @@ func TestNodeJSON(t *testing.T) {
 	}
 }
 
+func TestJSONNodeRoundTrip(t *testing.T) {
+	for _, tt := range []struct {
+		name string
+		json string
+	}{
+		{"object", `{"id":"abc","slug":"d"}`},
+		{"nested", `{"outer":{"a":[{"name":"one"},null,{"numbers":[0,-3.5,1e4]}],"flag":true},"last":"yes"}`},
+		{"escaped keys and empty values", `{"x\"quoted":{"slash\\key":[{},[],false]},"空":"value"}`},
+		{"large value", `{"before":"` + strings.Repeat("x", 100000) + `","after":{"key":"value"}}`},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			n, err := JSONNode([]byte(tt.json))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := string(NodeJSON(n)); got != tt.json {
+				t.Errorf("round trip: got %s, want %s", got, tt.json)
+			}
+		})
+	}
+}
+
 func TestParseTargets(t *testing.T) {
 	ts, err := ParseTargets([]string{"S-12", "{scope: S-20, port: 22}", "[S-1, S-2]"})
 	if err != nil {
