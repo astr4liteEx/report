@@ -2,7 +2,6 @@ dist/
 
 # Private agent and planning files
 .scratch/
-CLAUDE.md
 docs/agents/
 docs/adr/
 prototypes/
