@@ -1,6 +1,6 @@
 # rpt
 
-rpt is a pentest report engine: a report is a plain folder, and the rpt core defines and enforces its format.
+rpt is a pentest report engine: its core defines and enforces the report format.
 
 Words shared with other tools are in the [shared glossary](../chainkit/docs/glossary.md).
 
@@ -51,14 +51,6 @@ _Avoid_: unused asset, stray file, dangling evidence
 A finding's permanent name, `F-` and a number, cited by clients and retests.
 _Avoid_: finding number, ref
 
-**Target**:
-One place a finding was found on, attributed to a scope row: the row's ID, plus where inside it (a host, for a range row) and optionally a port and protocol. A finding has one or more.
-_Avoid_: asset, affected host (in data), endpoint
-
-**Page**:
-Report-level prose, such as an executive summary, methodology or conclusions, stored as one markdown file in `pages/`. It has a title and an ID, and the report config orders pages around the findings.
-_Avoid_: front matter, chapter, appendix finding
-
 **Page ID**:
 A page's permanent name, `P-` and a number. Its title is what readers see.
 _Avoid_: page key, slug
@@ -66,10 +58,6 @@ _Avoid_: page key, slug
 **Range row**:
 A scope row whose host is a CIDR or `*.domain`, covering many hosts; a target on it may name a host inside it. Every other scope row covers one item, named by an address, a name or any text.
 _Avoid_: subnet row, wildcard entry
-
-**Scope row**:
-One entry of the agreed scope in `scope.csv`: a host, address range or wildcard domain, optionally narrowed by port and protocol.
-_Avoid_: scope item, asset, in-scope host
 
 **Section key**:
 The name records give a finding's section: a fixed section's key (`poc`), or a custom section's heading as written.
