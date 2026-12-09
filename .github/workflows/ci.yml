@@ -1,17 +1,14 @@
-# Runs every check on each push and pull request. All the steps live in
-# scripts/check.sh, so running that script locally is running CI.
+# Runs scripts/check.sh through chainkit's shared workflow.
 name: ci
 on:
   push:
   pull_request:
 jobs:
   check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      # The runner has Rust and Python; uv runs the Python SDK's pinned linters.
-      - run: pipx install uv==0.13.9
-      - run: scripts/check.sh
+    uses: astr4liteEx/chainkit/.github/workflows/reusable-ci.yml@rebuild
+    with:
+      install-uv: true
+      chainkit-repository: astr4liteEx/chainkit
+      chainkit-ref: rebuild
+    secrets:
+      chainkit-read-token: ${{ secrets.CHAINKIT_READ_TOKEN }}
