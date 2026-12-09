@@ -5,10 +5,7 @@ toolchain go1.27.4
 use (
 	.
 	./sdk
-	../../../../chainkit
+	../chainkit
 )
 
-replace (
-	github.com/astr4liteEx/chainkit v0.0.0 => ../../../../chainkit
-	github.com/astr4liteEx/rpt/sdk v0.2.1 => ./sdk
-)
+replace github.com/astr4liteEx/rpt/sdk v0.2.1 => ./sdk

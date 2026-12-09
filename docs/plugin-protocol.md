@@ -17,8 +17,7 @@ checkouts and need published URLs when chainkit has one.
 
 Follow the shared dispatch and discovery rules in CLI style §6.2. rpt's
 `help` lists a shadowed plugin with `shadowed: true`. The shared `command`
-record uses `source: "extension"` for a plugin; the current rpt implementation
-still emits `plugin` until it moves to the shared kind.
+record uses `source: "extension"` for a plugin.
 
 ## Environment
 
@@ -28,7 +27,6 @@ Set when rpt starts the plugin. A plugin runs without any of them: started direc
 | --- | --- | --- |
 | `RPT_BIN` | Absolute path of the rpt that started the plugin. Call back into rpt through it, so the plugin and the core agree on the format | `rpt` from `PATH` |
 | `RPT_REPORT_DIR` | Absolute path of the report folder, found from `$RPT_REPORT_DIR` or the nearest folder holding `rpt.yaml`. Unset when there is no report, and when the plugin runs on its own: to open a finding file, use `lines.file` from `$RPT_BIN finding get --json --lines` | The plugin's own `--report` flag, or none |
-| `RPT_SCHEMA_VERSION` | Version of the record schemas this rpt writes, now `3` | `schema_version` where present in records read; current rpt omits it on most kinds |
 
 ## `--help` and `__complete`
 
@@ -59,7 +57,16 @@ record, unknown ones too, except `schemas` and the members that are rpt's:
 
 ### `requires`
 
-`requires` says which rpt the plugin works with: `{"schema_version": {"min": 3}, "format": {"min": 2, "max": 2}}`, the ranges of record schema versions and report formats it handles (as `rpt version` gives them), both bounds included. A bound left out is open, and a range left out fits any. When this rpt's number is outside a range, `rpt help` hides the plugin, and `rpt help --all` lists it with `incompatible: true`. `rpt <command>` still runs it, after one warning on stderr.
+`requires` says which host output the plugin depends on. List each record
+kind it reads in `schema_versions`, as an inclusive range, and rpt's report
+format in `format`: `{"schema_versions": {"finding": {"min": 3, "max": 3}, "config": {"min": 3, "max": 3}}, "format": {"min": 2, "max": 2}}`. A kind or
+range left out is unconstrained; a bound left out is open. Every listed kind
+must be advertised by `rpt version --json` and in range. Missing advertised
+kinds, unknown requirement members and an absent or invalid format when one
+is required all mean compatibility is unknown and count as incompatible.
+`rpt help` hides an incompatible plugin, `rpt help --all` lists it with
+`incompatible: true`, and `rpt <command>` still runs it after one warning on
+stderr. The old tool-wide `schema_version` requirement is rejected.
 
 ### `schemas`
 
@@ -83,10 +90,11 @@ Schemas are draft 2020-12; a `$schema` naming another draft is refused. A `$ref`
 
 Follow the shared protocol's records and streams rules. rpt owns `finding`,
 `page`, `scope`, `config`, `evidence`, `report` and `location`; plugin kinds
-are named `x-<command>-…`. The current rpt implementation also owns `problem`,
-`command` and `version` pending their move to chainkit. Current rpt schemas
-are version 3, but most of its records do not carry `schema_version`; see
-protocol P1.5 before interpreting unversioned streams during migration.
+are named `x-<command>-…`. The shared base kinds `problem`, `command` and
+`version` are defined by chainkit and are version 1; rpt's own kinds are
+version 3. Every record rpt newly produces carries its `schema_version`,
+including records nested in a report. A missing version still means 1 when
+reading; do not infer legacy provenance from it.
 
 ## Output and exit codes
 
@@ -107,7 +115,7 @@ protocol P1.5 before interpreting unversioned streams during migration.
   - **`--dry-run`** on every write checks it and prints exactly what the write would, revs included, and writes nothing.
 - **Check** things the core doesn't by emitting `problem` records under your own rule names; `rpt validate`'s rule names are listed in [`chainkit/schema/problem.schema.json`](../../chainkit/schema/problem.schema.json). To point at a line, take it from `$RPT_BIN finding get --json --lines` or, for a scope row, `$RPT_BIN scope get --json --lines`. Give a problem about a finding, page or `rpt.yaml` that file's `rev`, as `rpt validate` does, so a fixer can pass it as `--if-rev`. In a finding, line `text + n` of a section is line n+1 of that section's text. A `column` (1-based byte in the line) may follow the line.
 - **Ask, don't re-derive.** rpt is the only parser of report files. A stock plugin (shipped in rpt-plugins) or a community plugin never parses finding files, `rpt.yaml` or `scope.csv` itself. Loading a finding file whole and read-only, at the path rpt gives (for example to lint it or scan it for secrets, or to hand it unchanged to a tool that does), is not parsing it; working out its frontmatter or sections yourself is, so take those from `finding get --json --lines`. When it needs something rpt doesn't give and every plugin would want it, that is a feature request for rpt, not code in the plugin. A local plugin, one you keep for yourself, may do whatever works for you.
-- A plugin reading `report` records checks that `schema_version` is one it knows. `$RPT_BIN version --json` tells it, before reading, which record schema and report format that rpt uses.
+- A plugin reading records checks every `schema_version` it depends on against `$RPT_BIN version --json`, whose `schema_versions` map names the current output version of each kind; `format` is the report format. It advertises only kinds rpt's built-ins newly produce, not its own extension output.
 - A report holds no engagement details: no client, title or dates. A renderer takes them from its own input (flags, environment, its own file), as in `rpt assemble | rpt-render-pdf --client Acme --period 2026-11-02..2026-11-06 --out report.pdf`. The report record does carry the report's section headings, `sections`, so a renderer needs nothing but stdin.
 
 ## Settings
