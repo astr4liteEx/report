@@ -281,14 +281,19 @@ func PageDraft(p sdk.Page) (Draft, error) {
 	return dr, err
 }
 
-// ScopeDraft is the row a scope record describes. Its other columns must
-// be text.
+// ScopeDraft is the row a scope record describes. Its other columns are
+// CSV cells, so they must be strings: a nested value cannot be stored
+// without changing it.
 func ScopeDraft(s sdk.ScopeRow) (Row, error) {
 	r := Row{ID: s.ID, Host: s.Host, Port: s.Port, Protocol: s.Protocol}
 	for k, v := range s.Extra {
-		var str string
-		if err := json.Unmarshal(v, &str); err != nil {
-			return Row{}, fmt.Errorf("column %s must be text", k)
+		var value any
+		if err := json.Unmarshal(v, &value); err != nil {
+			return Row{}, fmt.Errorf("column %s must be a JSON string: CSV cells are text", k)
+		}
+		str, ok := value.(string)
+		if !ok {
+			return Row{}, fmt.Errorf("column %s must be a JSON string: CSV cells are text, so nested values cannot be kept", k)
 		}
 		if r.Extra == nil {
 			r.Extra = map[string]string{}

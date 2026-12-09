@@ -1,9 +1,32 @@
 package report
 
 import (
+	"encoding/json/jsontext"
 	"strings"
 	"testing"
+
+	"github.com/astr4liteEx/rpt/sdk"
 )
+
+// scope.csv cells are text. An x- column keeps a string as it is, but a
+// nested value cannot be stored without changing it, so it is refused
+// rather than silently flattened or dropped.
+func TestScopeDraftKeepsOnlyTextExtras(t *testing.T) {
+	r, err := ScopeDraft(sdk.ScopeRow{ID: "S-1", Host: "h", Extra: map[string]jsontext.Value{
+		"x-plugin": jsontext.Value(`"note"`),
+	}})
+	if err != nil || r.Extra["x-plugin"] != "note" {
+		t.Errorf("text extra: got %+v, %v", r.Extra, err)
+	}
+	for _, value := range []string{`{"nested":true}`, `[1,2]`, `42`, `null`} {
+		_, err := ScopeDraft(sdk.ScopeRow{ID: "S-1", Host: "h", Extra: map[string]jsontext.Value{
+			"x-plugin": jsontext.Value(value),
+		}})
+		if err == nil || !strings.Contains(err.Error(), "CSV") {
+			t.Errorf("extra %s: got %v, want a CSV text refusal", value, err)
+		}
+	}
+}
 
 func TestAttribute(t *testing.T) {
 	m := fixture(t, map[string]string{ScopeFile: "id,host,port,protocol\n" +

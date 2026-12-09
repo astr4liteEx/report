@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json/v2"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -288,10 +289,6 @@ func (e *env) scopeMatch() *cobra.Command {
 		Example: "  rpt-nessus scan.nessus | rpt scope match [--drop-out-of-scope] | rpt finding add",
 		Args:    cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
-			recs, err := e.readStdin()
-			if err != nil {
-				return err
-			}
 			m, err := e.load()
 			if err != nil {
 				return err
@@ -300,8 +297,38 @@ func (e *env) scopeMatch() *cobra.Command {
 			if m.Scope.Err != nil {
 				return e.fail(m.Scope.Err)
 			}
+			// Unlike a sink, a converter keeps going after an upstream
+			// problem or one of its own malformed lines: the good records
+			// on either side still belong in the stream.
+			failed := false
 			var ps []report.Problem
-			for _, rec := range recs {
+			for rec, err := range sdk.Records(e.stdin) {
+				var le *sdk.LineError
+				switch {
+				case errors.As(err, &le):
+					failed = true
+					if err := e.problem(report.Problem{Path: report.StreamPath, Line: le.Line, Rule: ruleInput, Level: report.Error, Message: le.Err.Error()}); err != nil {
+						return err
+					}
+					continue
+				case err != nil:
+					return err
+				}
+				if rec.Kind == "problem" {
+					if !e.out.Table() {
+						if err := e.out.WriteRaw(rec.Raw); err != nil {
+							return err
+						}
+						continue
+					}
+					var p sdk.Problem
+					if json.Unmarshal(rec.Raw, &p) == nil {
+						if err := e.problem(report.Problem{Path: p.Path, Line: p.Line, Rule: p.Rule, Level: string(p.Level), Message: p.Message}); err != nil {
+							return err
+						}
+					}
+					continue
+				}
 				if rec.Kind != "finding" {
 					if err := e.out.WriteRaw(rec.Raw); err != nil {
 						return err
@@ -348,7 +375,13 @@ func (e *env) scopeMatch() *cobra.Command {
 					return err
 				}
 			}
-			return e.problems(ps)
+			if err := e.problems(ps); err != nil {
+				return err
+			}
+			if failed {
+				return errReported
+			}
+			return nil
 		},
 	}
 	c.Flags().BoolVar(&drop, "drop-out-of-scope", false, "Drop targets that fall in no scope row, and findings left with none")

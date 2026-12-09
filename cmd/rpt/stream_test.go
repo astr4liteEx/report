@@ -20,6 +20,60 @@ func TestScopeMatch(t *testing.T) {
 	}
 }
 
+// A scope column is CSV text: an unknown text member is kept as it is.
+func TestScopeAddKeepsTextExtras(t *testing.T) {
+	dir := fixture(t)
+	writeFile(t, dir+"/scope.csv", "id,host,port,x-plugin\nS-12,10.0.0.5,443,old\n")
+	stdin := `{"kind":"scope","id":"S-901","host":"10.0.0.9","x-plugin":"note"}` + "\n"
+	if code, out, errOut := rpt(t, stdin, "scope", "add"); code != 0 || !strings.Contains(out, `"x-plugin":"note"`) {
+		t.Fatalf("scope add: exit %d %q %q", code, out, errOut)
+	}
+	code, out, _ := rpt(t, "", "scope", "get", "S-901")
+	if code != 0 || !strings.Contains(out, `"x-plugin":"note"`) {
+		t.Errorf("scope get: exit %d %q", code, out)
+	}
+}
+
+// scope match is a converter: an upstream error is the producer's result,
+// not this command's, so it passes through and doesn't change the exit.
+func TestScopeMatchPassesUpstreamProblemsOn(t *testing.T) {
+	fixture(t)
+	const upstream = `{"kind":"problem","command":"up","path":"a.md","level":"error","rule":"r","message":"upstream failed"}` + "\n"
+	finding := `{"kind":"finding","title":"A","severity":"high","targets":[{"host":"10.0.0.5","port":443}]}` + "\n"
+	code, out, _ := rpt(t, upstream+finding, "scope", "match")
+	lines := strings.Split(strings.TrimSpace(out), "\n")
+	if code != 0 || len(lines) != 2 || lines[0] != strings.TrimSuffix(upstream, "\n") ||
+		!strings.Contains(lines[1], `"targets":[{"scope":"S-12","port":443}]`) {
+		t.Errorf("exit %d\n%s", code, out)
+	}
+}
+
+// A malformed line is this command's own input error: report it, keep
+// reading, and still pass on the good records before and after it.
+func TestScopeMatchKeepsReadingAfterAMalformedLine(t *testing.T) {
+	fixture(t)
+	good := `{"kind":"finding","title":"A","severity":"high","targets":[{"host":"10.0.0.5","port":443}]}` + "\n"
+	broken := `{"kind":` + "\n"
+	code, out, errOut := rpt(t, good+broken+good+broken, "scope", "match")
+	recs := records(t, out)
+	var findings []map[string]any
+	var lines []float64
+	for _, rec := range recs {
+		switch rec["kind"] {
+		case "finding":
+			findings = append(findings, rec)
+		case "problem":
+			if rec["rule"] == "input" {
+				lines = append(lines, rec["line"].(float64))
+			}
+		}
+	}
+	if code != 1 || len(findings) != 2 || len(lines) != 2 || lines[0] != 2 || lines[1] != 4 ||
+		!strings.Contains(errOut, "-:2:") || !strings.Contains(errOut, "-:4:") {
+		t.Errorf("exit %d, problems at %v\n%s\n%s", code, lines, out, errOut)
+	}
+}
+
 func TestValidateStream(t *testing.T) {
 	fixture(t)
 	good := `{"kind":"finding","title":"A","severity":"high","targets":[{"scope":"S-12"}],"sections":{"description":"d","remediation":"r","poc":"p"}}` + "\n"
