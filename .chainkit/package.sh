@@ -47,3 +47,9 @@ package_validate() {
 	fi
 	return 0
 }
+
+package_stage() {
+	local stage=$1
+	# Directories are not data; keep their modes independent of the caller's umask.
+	find "$stage" -type d -exec chmod 755 {} +
+}

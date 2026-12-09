@@ -19,7 +19,8 @@ trap 'rm -rf "$tmp"' EXIT
 )
 
 scripts/release.sh --snapshot --output "$tmp/one"
-scripts/release.sh --snapshot --output "$tmp/two"
+# Archive bytes must not depend on the caller's umask.
+(umask 077; scripts/release.sh --snapshot --output "$tmp/two")
 for name in SHA256SUMS rpt_snapshot_linux_amd64.tar.gz rpt_snapshot_linux_arm64.tar.gz; do
 	cmp "$tmp/one/$name" "$tmp/two/$name"
 done
