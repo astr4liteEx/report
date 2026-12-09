@@ -11,6 +11,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	ckcli "github.com/astr4liteEx/chainkit/cli"
 	"github.com/astr4liteEx/rpt/internal/cli"
 	"github.com/astr4liteEx/rpt/internal/plugin"
 	"github.com/astr4liteEx/rpt/internal/report"
@@ -21,11 +22,13 @@ import (
 var stdoutIsTerminal = isTerminal
 
 func (e *env) tableCommand() *cobra.Command {
+	a := io_("records", "records")
+	a["roles"] = sdk.RoleFilter
 	return &cobra.Command{
 		Use:         "table",
 		Short:       "Show records from stdin as tables on a terminal, and pass them on unchanged elsewhere",
 		Example:     `  rpt finding get | jq -c 'select(.severity=="high")' | rpt table`,
-		Annotations: io_("records", "records"),
+		Annotations: a,
 		Args:        cobra.NoArgs,
 		RunE: func(*cobra.Command, []string) error {
 			e.severities()
@@ -45,14 +48,15 @@ func (e *env) severities() {
 	}
 }
 
-// table shows the records read from r through e.out: byte for byte in
-// JSON Lines, tables on a terminal, where records of kinds with no table
-// follow as lines. It shows everything that arrives, errors upstream
-// included, and returns errReported when a line isn't a record or a
-// problem is an error. On a terminal a problem is stderr text, as the
-// built-ins show theirs; a plugin rpt runs (fromPlugin) has printed its
-// own there already, so they're left out. A config record's severities
-// order the findings totals.
+// table is a filter: the records read from r pass through e.out byte for
+// byte and in order off a terminal, tables on a terminal, where records of
+// kinds with no table follow as lines. Upstream problems, error level
+// included, are passed on and never change the exit status; a line that
+// isn't a record is this command's own malformed input and returns
+// errReported. On a terminal a problem is stderr text, as the built-ins
+// show theirs; a plugin rpt runs (fromPlugin) has printed its own there
+// already, so they're left out. A config record's severities order the
+// findings totals.
 func (e *env) table(r io.Reader, fromPlugin bool) error {
 	failed := false
 	for rec, err := range sdk.Records(r) {
@@ -71,7 +75,6 @@ func (e *env) table(r io.Reader, fromPlugin bool) error {
 		case "problem":
 			var p sdk.Problem
 			ok := json.Unmarshal(rec.Raw, &p) == nil
-			failed = failed || ok && p.Level == sdk.Error
 			if ok && e.out.Table() {
 				if !fromPlugin {
 					e.problem(report.Problem{Path: p.Path, Line: p.Line, Rule: p.Rule, Level: string(p.Level), Message: p.Message})
@@ -124,7 +127,7 @@ func (e *env) pluginTables(p plugin.Plugin, args, env []string) int {
 	code, err := plugin.Pipe(p, args, env, e.stdin, e.stderr, func(r io.Reader) { rerr = e.pluginStdout(r) })
 	if err != nil {
 		e.log.Error(fmt.Sprintf("plugin %s: %v", p.Name, err))
-		return cli.ExitPluginFailed
+		return ckcli.ExitExtensionFailed
 	}
 	if code >= 128 {
 		return code
@@ -136,7 +139,7 @@ func (e *env) pluginTables(p plugin.Plugin, args, env []string) int {
 		e.log.Error(rerr.Error())
 	}
 	if rerr != nil && code == 0 {
-		return cli.ExitProblems
+		return ckcli.ExitProblems
 	}
 	return code
 }

@@ -9,6 +9,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	ckterm "github.com/astr4liteEx/chainkit/term"
 	"github.com/astr4liteEx/rpt/internal/cli"
 	"github.com/astr4liteEx/rpt/internal/report"
 	"github.com/astr4liteEx/rpt/sdk"
@@ -68,10 +69,11 @@ func (e *env) docGet(k *report.Kind) *cobra.Command {
 			}
 			o := report.RecordOpts{Lines: lines, Assets: assets}
 			reading := e.out.Table() && len(ids) > 0 && !table
-			view := cli.NewReadingView(e.stdout)
+			style := cli.NewStyle(e.stdout)
+			view := ckterm.NewReadingView(e.stdout, style)
 			for _, d := range docs {
 				if reading {
-					if err := view.Record(d.ID, d.Title, facts(d), d.Body()); err != nil {
+					if err := view.Record(d.ID, d.Title, facts(d, style), d.Body()); err != nil {
 						return err
 					}
 					continue
@@ -90,9 +92,9 @@ func (e *env) docGet(k *report.Kind) *cobra.Command {
 }
 
 // facts is the line under a document's title in the reading view.
-func facts(d *report.Doc) string {
+func facts(d *report.Doc, style ckterm.Style) string {
 	if d.Kind != report.FindingKind {
-		return cli.Facts(cli.Dim(d.Path))
+		return style.Facts(d.Path)
 	}
 	var scope []string
 	for _, t := range d.Targets {
@@ -100,7 +102,7 @@ func facts(d *report.Doc) string {
 			scope = append(scope, t.Scope)
 		}
 	}
-	return cli.Facts(cli.Severity(d.Severity), cli.Dim(strings.Join(scope, ", ")), cli.Dim(d.Path))
+	return style.Severity(d.Severity) + style.Faint("  ·  ") + style.Facts(strings.Join(scope, ", "), d.Path)
 }
 
 func (e *env) docAdd(k *report.Kind) *cobra.Command {

@@ -1,0 +1,1409 @@
+=== rpt --help ===
+
+  Write penetration-test reports as plain files.<SP:72>
+<SP:120>
+  Any other command runs the rpt-<command> plugin on PATH; 'rpt help' lists every command.<SP:30>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt [command] [--flags]<SP:2>
+<SP:12>
+  COMMANDS<SP:2>
+<SP:12>
+    assemble                             Print the whole report as one record for renderers
+    completion bash|zsh|fish|powershell  Print the shell completion script for bash, zsh, fish or powershell
+    config [command]                     Get, set and unset the report config, plugin settings included
+    evidence [command]                   Get, add, set, unset and remove the files findings and pages list and link; prune removes files nothing references
+    finding [command]                    Get, add, set, unset and remove findings
+    help [command [action]] [--flags]    List the commands rpt can run, built-in and plugin; with a command, show its usage
+    ls [dir] [--flags]                   List the reports at or under a folder, or with --current the one rpt acts on
+    new <dir> [--flags]                  Create an empty report in a new or empty folder
+    page [command]                       Get, add, set, unset and remove pages of report-level prose
+    scope [command]                      Get, add, set, unset and remove scope rows; match attributes finding targets to them
+    table                                Show records from stdin as tables on a terminal, and pass them on unchanged elsewhere
+    validate [id...] [--flags]           Check the report, or the records on stdin, and print the problems
+    version                              Print the rpt, record schema and report format versions
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    -h --help                            Help for rpt
+    --json                               Write JSON Lines even on a terminal
+    --report                             Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt --json --help ===
+
+  Write penetration-test reports as plain files.<SP:72>
+<SP:120>
+  Any other command runs the rpt-<command> plugin on PATH; 'rpt help' lists every command.<SP:30>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt [command] [--flags]<SP:2>
+<SP:12>
+  COMMANDS<SP:2>
+<SP:12>
+    assemble                             Print the whole report as one record for renderers
+    completion bash|zsh|fish|powershell  Print the shell completion script for bash, zsh, fish or powershell
+    config [command]                     Get, set and unset the report config, plugin settings included
+    evidence [command]                   Get, add, set, unset and remove the files findings and pages list and link; prune removes files nothing references
+    finding [command]                    Get, add, set, unset and remove findings
+    help [command [action]] [--flags]    List the commands rpt can run, built-in and plugin; with a command, show its usage
+    ls [dir] [--flags]                   List the reports at or under a folder, or with --current the one rpt acts on
+    new <dir> [--flags]                  Create an empty report in a new or empty folder
+    page [command]                       Get, add, set, unset and remove pages of report-level prose
+    scope [command]                      Get, add, set, unset and remove scope rows; match attributes finding targets to them
+    table                                Show records from stdin as tables on a terminal, and pass them on unchanged elsewhere
+    validate [id...] [--flags]           Check the report, or the records on stdin, and print the problems
+    version                              Print the rpt, record schema and report format versions
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    -h --help                            Help for rpt
+    --json                               Write JSON Lines even on a terminal (true)
+    --report                             Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt assemble --help ===
+
+  Print the whole report as one record for renderers<SP:68>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt assemble [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    -h --help  Help for assemble
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help assemble ===
+
+  Print the whole report as one record for renderers<SP:68>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt assemble<SP:2>
+
+=== rpt completion --help ===
+
+  Print the shell completion script for bash, zsh, fish or powershell<SP:51>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt completion bash|zsh|fish|powershell [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    -h --help  Help for completion
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help completion ===
+
+  Print the shell completion script for bash, zsh, fish or powershell<SP:51>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt completion bash|zsh|fish|powershell<SP:2>
+
+=== rpt config --help ===
+
+  Get, set and unset the report config, plugin settings included<SP:56>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt config [command] [--flags]<SP:2>
+<SP:12>
+  COMMANDS<SP:2>
+<SP:12>
+    get [path] [--flags]             Print the config, or one value of it
+    set <path> <value>... [--flags]  Change one value of the config
+    unset <path>... [--flags]        Remove values from the config; a list or heading goes back to its default
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    -h --help                        Help for config
+    --json                           Write JSON Lines even on a terminal
+    --report                         Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help config ===
+
+  Get, set and unset the report config, plugin settings included<SP:56>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt config [command]<SP:2>
+<SP:12>
+  COMMANDS<SP:2>
+<SP:12>
+    get [path] [--flags]             Print the config, or one value of it
+    set <path> <value>... [--flags]  Change one value of the config
+    unset <path>... [--flags]        Remove values from the config; a list or heading goes back to its default
+
+=== rpt evidence --help ===
+
+  Get, add, set, unset and remove the files findings and pages list and link; prune removes files nothing references<SP:4>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt evidence [command] [--flags]<SP:2>
+<SP:12>
+  COMMANDS<SP:2>
+<SP:12>
+    add <owner> <file>... [--flags]                   Copy files into the report and list them, and with --link link them
+    get [owner...] [--flags]                          Print the files findings and pages list and link, or those of the owners given
+    prune [--flags]                                   Delete the evidence files nothing references
+    remove <owner> <ref> [--flags]                    Take a file out of a finding or page: its list entry and image links; the file stays for prune
+    set <owner> <ref> caption|path <value> [--flags]  Change the caption of every link to a file, or move the file and rewrite every reference to it
+    unset <owner> <ref> caption [--flags]             Empty the caption of every link to a file
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    -h --help                                         Help for evidence
+    --json                                            Write JSON Lines even on a terminal
+    --report                                          Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help evidence ===
+
+  Get, add, set, unset and remove the files findings and pages list and link; prune removes files nothing references<SP:4>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt evidence [command]<SP:2>
+<SP:12>
+  COMMANDS<SP:2>
+<SP:12>
+    add <owner> <file>... [--flags]                   Copy files into the report and list them, and with --link link them
+    get [owner...] [--flags]                          Print the files findings and pages list and link, or those of the owners given
+    prune [--flags]                                   Delete the evidence files nothing references
+    remove <owner> <ref> [--flags]                    Take a file out of a finding or page: its list entry and image links; the file stays for prune
+    set <owner> <ref> caption|path <value> [--flags]  Change the caption of every link to a file, or move the file and rewrite every reference to it
+    unset <owner> <ref> caption [--flags]             Empty the caption of every link to a file
+
+=== rpt finding --help ===
+
+  Get, add, set, unset and remove findings<SP:78>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt finding [command] [--flags]<SP:2>
+<SP:12>
+  COMMANDS<SP:2>
+<SP:12>
+    add [--flags]                         Add findings from records on stdin, or one from flags
+    get [id...] [--flags]                 Print findings, or those with the IDs given
+    remove <id>... [--flags]              Remove findings
+    set <id> <path> [value...] [--flags]  Change one value of a finding
+    unset <id> <path>... [--flags]        Remove values from a finding
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    -h --help                             Help for finding
+    --json                                Write JSON Lines even on a terminal
+    --report                              Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help finding ===
+
+  Get, add, set, unset and remove findings<SP:78>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt finding [command]<SP:2>
+<SP:12>
+  COMMANDS<SP:2>
+<SP:12>
+    add [--flags]                         Add findings from records on stdin, or one from flags
+    get [id...] [--flags]                 Print findings, or those with the IDs given
+    remove <id>... [--flags]              Remove findings
+    set <id> <path> [value...] [--flags]  Change one value of a finding
+    unset <id> <path>... [--flags]        Remove values from a finding
+
+=== rpt help --help ===
+
+  List the commands rpt can run, built-in and plugin; with a command, show its usage<SP:36>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt help [command [action]] [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --all      List every command, plugins this rpt can't run as they ask or a built-in hides too
+    -h --help  Help for help
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help help ===
+
+  List the commands rpt can run, built-in and plugin; with a command, show its usage<SP:36>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt help [command [action]] [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --all      List every command, plugins this rpt can't run as they ask or a built-in hides too
+    -h --help  Help for help
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt ls --help ===
+
+  List the reports at or under a folder, or with --current the one rpt acts on<SP:42>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt ls [dir] [--flags]<SP:11>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt ls [dir]<SP:21>
+    rpt ls --current [--report dir]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --current  Print the report other commands would act on from here
+    -h --help  Help for ls
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help ls ===
+
+  List the reports at or under a folder, or with --current the one rpt acts on<SP:42>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt ls [dir] [--flags]<SP:11>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt ls [dir]<SP:21>
+    rpt ls --current [--report dir]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --current  Print the report other commands would act on from here
+
+=== rpt new --help ===
+
+  Create an empty report in a new or empty folder<SP:71>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt new <dir> [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    -h --help     Help for new
+    --json        Write JSON Lines even on a terminal
+    --like        Copy rpt.yaml and the scope.csv columns from this report
+    --report      Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+    --with-pages  With --like, also copy its pages and their evidence
+
+=== rpt help new ===
+
+  Create an empty report in a new or empty folder<SP:71>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt new <dir> [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --like        Copy rpt.yaml and the scope.csv columns from this report
+    --with-pages  With --like, also copy its pages and their evidence
+
+=== rpt page --help ===
+
+  Get, add, set, unset and remove pages of report-level prose<SP:59>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt page [command] [--flags]<SP:2>
+<SP:12>
+  COMMANDS<SP:2>
+<SP:12>
+    add [--flags]                         Add pages from records on stdin, or one from flags
+    get [id...] [--flags]                 Print pages, or those with the IDs given
+    remove <id>... [--flags]              Remove pages
+    set <id> <path> [value...] [--flags]  Change one value of a page
+    unset <id> <path>... [--flags]        Remove values from a page
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    -h --help                             Help for page
+    --json                                Write JSON Lines even on a terminal
+    --report                              Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help page ===
+
+  Get, add, set, unset and remove pages of report-level prose<SP:59>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt page [command]<SP:2>
+<SP:12>
+  COMMANDS<SP:2>
+<SP:12>
+    add [--flags]                         Add pages from records on stdin, or one from flags
+    get [id...] [--flags]                 Print pages, or those with the IDs given
+    remove <id>... [--flags]              Remove pages
+    set <id> <path> [value...] [--flags]  Change one value of a page
+    unset <id> <path>... [--flags]        Remove values from a page
+
+=== rpt scope --help ===
+
+  Get, add, set, unset and remove scope rows; match attributes finding targets to them<SP:34>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt scope [command] [--flags]<SP:2>
+<SP:12>
+  COMMANDS<SP:2>
+<SP:12>
+    add [--flags]                        Add scope rows from records on stdin, or one from flags
+    get [id...] [--flags]                Print scope rows, or those with the IDs given
+    match [--flags]                      Attribute the targets of findings on stdin to scope rows
+    remove <id>... [--flags]             Remove scope rows
+    set <id> <column> <value> [--flags]  Change one column of a scope row; a new id or host carries into the findings citing it
+    unset <id> <column>... [--flags]     Empty columns of a scope row
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    -h --help                            Help for scope
+    --json                               Write JSON Lines even on a terminal
+    --report                             Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help scope ===
+
+  Get, add, set, unset and remove scope rows; match attributes finding targets to them<SP:34>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt scope [command]<SP:2>
+<SP:12>
+  COMMANDS<SP:2>
+<SP:12>
+    add [--flags]                        Add scope rows from records on stdin, or one from flags
+    get [id...] [--flags]                Print scope rows, or those with the IDs given
+    match [--flags]                      Attribute the targets of findings on stdin to scope rows
+    remove <id>... [--flags]             Remove scope rows
+    set <id> <column> <value> [--flags]  Change one column of a scope row; a new id or host carries into the findings citing it
+    unset <id> <column>... [--flags]     Empty columns of a scope row
+
+=== rpt table --help ===
+
+  Show records from stdin as tables on a terminal, and pass them on unchanged elsewhere<SP:33>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt table [--flags]<SP:46>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt finding get | jq -c 'select(.severity=="high")' | rpt table<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    -h --help  Help for table
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help table ===
+
+  Show records from stdin as tables on a terminal, and pass them on unchanged elsewhere<SP:33>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt table<SP:56>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt finding get | jq -c 'select(.severity=="high")' | rpt table<SP:2>
+
+=== rpt validate --help ===
+
+  Check the report, or the records on stdin, and print the problems<SP:53>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt validate [id...] [--flags]<SP:4>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt validate [--records] [id...]<SP:2>
+    rpt validate - < records.jsonl<SP:4>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    -h --help  Help for validate
+    --json     Write JSON Lines even on a terminal
+    --records  Print the records checked before the problems, as the get commands print them with --lines: the config, findings, pages, scope rows and evidence, orphans included; with IDs, only those and their evidence
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help validate ===
+
+  Check the report, or the records on stdin, and print the problems<SP:53>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt validate [id...] [--flags]<SP:4>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt validate [--records] [id...]<SP:2>
+    rpt validate - < records.jsonl<SP:4>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --records  Print the records checked before the problems, as the get commands print them with --lines: the config, findings, pages, scope rows and evidence, orphans included; with IDs, only those and their evidence
+
+=== rpt version --help ===
+
+  Print the rpt, record schema and report format versions<SP:63>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt version [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    -h --help  Help for version
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help version ===
+
+  Print the rpt, record schema and report format versions<SP:63>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt version<SP:2>
+
+=== rpt config get --help ===
+
+  Print the config, or one value of it<SP:82>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt config get [path] [--flags]<SP:5>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt config get [--lines] [path]<SP:5>
+    rpt config get --merged x-<plugin><SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    -h --help  Help for get
+    --json     Write JSON Lines even on a terminal
+    --lines    Add where each key sits in rpt.yaml
+    --merged   With x-<plugin>: lay the report's section over the user's ~/.config/rpt/plugins/<plugin>/config.yaml
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help config get ===
+
+  Print the config, or one value of it<SP:82>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt config get [path] [--flags]<SP:5>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt config get [--lines] [path]<SP:5>
+    rpt config get --merged x-<plugin><SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --lines   Add where each key sits in rpt.yaml
+    --merged  With x-<plugin>: lay the report's section over the user's ~/.config/rpt/plugins/<plugin>/config.yaml
+
+=== rpt config set --help ===
+
+  Change one value of the config: a list (severities, required_sections, pages, required_pages; one value each),<SP:8>
+  sections.<key> for a fixed section's heading, rules.<rule> (error or warning), or x-<plugin>[.<key>...], each value<SP:3>
+  YAML. A heading rewritten here is rewritten in every finding.<SP:57>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt config set <path> <value>... [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    --force    Drop severity levels findings still use
+    -h --help  Help for set
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+    --json     Write JSON Lines even on a terminal
+    --rename   With severities or required_sections: keep old's findings under new, old=new (repeatable)
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help config set ===
+
+  Change one value of the config: a list (severities, required_sections, pages, required_pages; one value each),<SP:8>
+  sections.<key> for a fixed section's heading, rules.<rule> (error or warning), or x-<plugin>[.<key>...], each value<SP:3>
+  YAML. A heading rewritten here is rewritten in every finding.<SP:57>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt config set <path> <value>... [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    --force    Drop severity levels findings still use
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+    --rename   With severities or required_sections: keep old's findings under new, old=new (repeatable)
+
+=== rpt config unset --help ===
+
+  Remove values from the config; a list or heading goes back to its default<SP:45>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt config unset <path>... [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    --force    Go back to the default severities even when findings use a level they lack
+    -h --help  Help for unset
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help config unset ===
+
+  Remove values from the config; a list or heading goes back to its default<SP:45>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt config unset <path>... [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    --force    Go back to the default severities even when findings use a level they lack
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+
+=== rpt evidence get --help ===
+
+  Print the files findings and pages list and link, or those of the owners given<SP:40>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt evidence get [owner...] [--flags]<SP:2>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt evidence get [owner...]<SP:12>
+    rpt evidence get --orphans<SP:13>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    -h --help  Help for get
+    --json     Write JSON Lines even on a terminal
+    --orphans  Also list the files in findings/evidence/ and pages/evidence/ that nothing references
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help evidence get ===
+
+  Print the files findings and pages list and link, or those of the owners given<SP:40>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt evidence get [owner...] [--flags]<SP:2>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt evidence get [owner...]<SP:12>
+    rpt evidence get --orphans<SP:13>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --orphans  Also list the files in findings/evidence/ and pages/evidence/ that nothing references
+
+=== rpt evidence add --help ===
+
+  Copy files into the report and list them, and with --link link them<SP:51>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt evidence add <owner> <file>... [--flags]<SP:38>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt evidence add [--as name] [--link section [--text caption]] <owner> <file>...<SP:2>
+    rpt evidence add < records.jsonl<SP:50>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --as       The copy's file name, exactly (one file only); it must not exist
+    --dry-run  Check the write and print what it would give, and write nothing
+    -h --help  Help for add
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+    --json     Write JSON Lines even on a terminal
+    --link     Also link each file in this section (a finding's section key or heading, or body for a page)
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+    --text     The link's text, its caption (with --link); default: the file's name
+
+=== rpt help evidence add ===
+
+  Copy files into the report and list them, and with --link link them<SP:51>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt evidence add <owner> <file>... [--flags]<SP:38>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt evidence add [--as name] [--link section [--text caption]] <owner> <file>...<SP:2>
+    rpt evidence add < records.jsonl<SP:50>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --as       The copy's file name, exactly (one file only); it must not exist
+    --dry-run  Check the write and print what it would give, and write nothing
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+    --link     Also link each file in this section (a finding's section key or heading, or body for a page)
+    --text     The link's text, its caption (with --link); default: the file's name
+
+=== rpt evidence set --help ===
+
+  Change the caption of every link to a file, or move the file and rewrite every reference to it<SP:24>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt evidence set <owner> <ref> caption|path <value> [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    -h --help  Help for set
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help evidence set ===
+
+  Change the caption of every link to a file, or move the file and rewrite every reference to it<SP:24>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt evidence set <owner> <ref> caption|path <value> [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+
+=== rpt evidence unset --help ===
+
+  Empty the caption of every link to a file<SP:77>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt evidence unset <owner> <ref> caption [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    -h --help  Help for unset
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help evidence unset ===
+
+  Empty the caption of every link to a file<SP:77>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt evidence unset <owner> <ref> caption [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+
+=== rpt evidence remove --help ===
+
+  Take a file out of a finding or page: its list entry and image links; the file stays for prune<SP:24>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt evidence remove <owner> <ref> [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --drop-text  Drop text links to the file, words and all
+    --dry-run    Check the write and print what it would give, and write nothing
+    -h --help    Help for remove
+    --if-rev     Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+    --json       Write JSON Lines even on a terminal
+    --report     Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+    --yes        Remove without asking; needed when stdin or stderr isn't a terminal
+
+=== rpt help evidence remove ===
+
+  Take a file out of a finding or page: its list entry and image links; the file stays for prune<SP:24>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt evidence remove <owner> <ref> [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --drop-text  Drop text links to the file, words and all
+    --dry-run    Check the write and print what it would give, and write nothing
+    --if-rev     Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+    --yes        Remove without asking; needed when stdin or stderr isn't a terminal
+
+=== rpt evidence prune --help ===
+
+  Delete the evidence files nothing references<SP:74>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt evidence prune [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    -h --help  Help for prune
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+    --yes      Remove without asking; needed when stdin or stderr isn't a terminal
+
+=== rpt help evidence prune ===
+
+  Delete the evidence files nothing references<SP:74>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt evidence prune [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    --yes      Remove without asking; needed when stdin or stderr isn't a terminal
+
+=== rpt finding get --help ===
+
+  Print findings, or those with the IDs given<SP:75>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt finding get [id...] [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --assets   Add every file the finding lists or links, with its absolute path
+    -h --help  Help for get
+    --json     Write JSON Lines even on a terminal
+    --lines    Add where each part of the finding sits in its file
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+    --table    On a terminal, show the findings named as a table rather than for reading
+
+=== rpt help finding get ===
+
+  Print findings, or those with the IDs given<SP:75>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt finding get [id...] [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --assets  Add every file the finding lists or links, with its absolute path
+    --lines   Add where each part of the finding sits in its file
+    --table   On a terminal, show the findings named as a table rather than for reading
+
+=== rpt finding add --help ===
+
+  Add findings from records on stdin, or one from flags<SP:65>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt finding add [--flags]<SP:46>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt finding add < records.jsonl<SP:40>
+    rpt finding add --title t --severity s [--target S-N]... [--id F-NNN]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run   Check the write and print what it would give, and write nothing
+    -h --help   Help for add
+    --id        The finding's ID (with --title); default: the next free one
+    --json      Write JSON Lines even on a terminal
+    --report    Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+    --severity  The finding's severity (with --title)
+    --target    A target: a scope ID, or a map like '{scope: S-20, host: 10.0.1.5, port: 22}' (with --title; repeatable)
+    --title     Write one finding with this title instead of reading stdin
+
+=== rpt help finding add ===
+
+  Add findings from records on stdin, or one from flags<SP:65>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt finding add [--flags]<SP:46>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt finding add < records.jsonl<SP:40>
+    rpt finding add --title t --severity s [--target S-N]... [--id F-NNN]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run   Check the write and print what it would give, and write nothing
+    --id        The finding's ID (with --title); default: the next free one
+    --severity  The finding's severity (with --title)
+    --target    A target: a scope ID, or a map like '{scope: S-20, host: 10.0.1.5, port: 22}' (with --title; repeatable)
+    --title     Write one finding with this title instead of reading stdin
+
+=== rpt finding set --help ===
+
+  Change one value of a finding. The path is a frontmatter key, sections.<key> or x-<plugin>.<key>. Each value is YAML:<SP:1>
+  high, S-12, '{scope: S-20, port: 443}', "9.1"; several make a list. With no value, sections.<key>'s text is read from<SP:1>
+  stdin. Flags go before the ID, so a value may start with -; one of the command's own flags after the ID is refused,<SP:3>
+  and -- before the ID writes it as a value.<SP:76>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt finding set <id> <path> [value...] [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    -h --help  Help for set
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help finding set ===
+
+  Change one value of a finding. The path is a frontmatter key, sections.<key> or x-<plugin>.<key>. Each value is YAML:<SP:1>
+  high, S-12, '{scope: S-20, port: 443}', "9.1"; several make a list. With no value, sections.<key>'s text is read from<SP:1>
+  stdin. Flags go before the ID, so a value may start with -; one of the command's own flags after the ID is refused,<SP:3>
+  and -- before the ID writes it as a value.<SP:76>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt finding set <id> <path> [value...] [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+
+=== rpt finding unset --help ===
+
+  Remove values from a finding<SP:90>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt finding unset <id> <path>... [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    -h --help  Help for unset
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help finding unset ===
+
+  Remove values from a finding<SP:90>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt finding unset <id> <path>... [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+
+=== rpt finding remove --help ===
+
+  Remove findings<SP:103>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt finding remove <id>... [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    -h --help  Help for remove
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+    --yes      Remove without asking; needed when stdin or stderr isn't a terminal
+
+=== rpt help finding remove ===
+
+  Remove findings<SP:103>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt finding remove <id>... [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+    --yes      Remove without asking; needed when stdin or stderr isn't a terminal
+
+=== rpt page get --help ===
+
+  Print pages, or those with the IDs given<SP:78>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt page get [id...] [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --assets   Add every file the page lists or links, with its absolute path
+    -h --help  Help for get
+    --json     Write JSON Lines even on a terminal
+    --lines    Add where each part of the page sits in its file
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+    --table    On a terminal, show the pages named as a table rather than for reading
+
+=== rpt help page get ===
+
+  Print pages, or those with the IDs given<SP:78>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt page get [id...] [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --assets  Add every file the page lists or links, with its absolute path
+    --lines   Add where each part of the page sits in its file
+    --table   On a terminal, show the pages named as a table rather than for reading
+
+=== rpt page add --help ===
+
+  Add pages from records on stdin, or one from flags<SP:68>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt page add [--flags]<SP:15>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt page add < records.jsonl<SP:9>
+    rpt page add --title t [--id P-NNN]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    -h --help  Help for add
+    --id       The page's ID (with --title); default: the next free one
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+    --title    Write one page with this title instead of reading stdin
+
+=== rpt help page add ===
+
+  Add pages from records on stdin, or one from flags<SP:68>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt page add [--flags]<SP:15>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt page add < records.jsonl<SP:9>
+    rpt page add --title t [--id P-NNN]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    --id       The page's ID (with --title); default: the next free one
+    --title    Write one page with this title instead of reading stdin
+
+=== rpt page set --help ===
+
+  Change one value of a page. The path is a frontmatter key, body or x-<plugin>.<key>. Each value is YAML: high, S-12,<SP:2>
+  '{scope: S-20, port: 443}', "9.1"; several make a list. With no value, body's text is read from stdin. Flags go before
+  the ID, so a value may start with -; one of the command's own flags after the ID is refused, and -- before the ID<SP:5>
+  writes it as a value.<SP:97>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt page set <id> <path> [value...] [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    -h --help  Help for set
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help page set ===
+
+  Change one value of a page. The path is a frontmatter key, body or x-<plugin>.<key>. Each value is YAML: high, S-12,<SP:2>
+  '{scope: S-20, port: 443}', "9.1"; several make a list. With no value, body's text is read from stdin. Flags go before
+  the ID, so a value may start with -; one of the command's own flags after the ID is refused, and -- before the ID<SP:5>
+  writes it as a value.<SP:97>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt page set <id> <path> [value...] [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+
+=== rpt page unset --help ===
+
+  Remove values from a page<SP:93>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt page unset <id> <path>... [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    -h --help  Help for unset
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help page unset ===
+
+  Remove values from a page<SP:93>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt page unset <id> <path>... [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+
+=== rpt page remove --help ===
+
+  Remove pages<SP:106>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt page remove <id>... [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --cleanup  Remove a page rpt.yaml lists, and take it out of the lists
+    --dry-run  Check the write and print what it would give, and write nothing
+    --force    Remove a page rpt.yaml's pages or required_pages lists, and leave it listed
+    -h --help  Help for remove
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+    --yes      Remove without asking; needed when stdin or stderr isn't a terminal
+
+=== rpt help page remove ===
+
+  Remove pages<SP:106>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt page remove <id>... [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --cleanup  Remove a page rpt.yaml lists, and take it out of the lists
+    --dry-run  Check the write and print what it would give, and write nothing
+    --force    Remove a page rpt.yaml's pages or required_pages lists, and leave it listed
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+    --yes      Remove without asking; needed when stdin or stderr isn't a terminal
+
+=== rpt scope get --help ===
+
+  Print scope rows, or those with the IDs given<SP:73>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt scope get [id...] [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    -h --help  Help for get
+    --json     Write JSON Lines even on a terminal
+    --lines    Add scope.csv's absolute path and the line each row starts on
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help scope get ===
+
+  Print scope rows, or those with the IDs given<SP:73>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt scope get [id...] [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --lines   Add scope.csv's absolute path and the line each row starts on
+
+=== rpt scope add --help ===
+
+  Add scope rows from records on stdin, or one from flags<SP:63>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt scope add [--flags]<SP:68>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt scope add < records.jsonl<SP:62>
+    rpt scope add --host h [--port n] [--protocol tcp|udp] [--id S-NNN] [--col name=value]...<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --col       Another column's value, name=value (with --host; repeatable)
+    --dry-run   Check the write and print what it would give, and write nothing
+    -h --help   Help for add
+    --host      Add one row for this host, address, range or CIDR instead of reading stdin
+    --id        The row's ID (with --host); default: the next free S-NNN
+    --json      Write JSON Lines even on a terminal
+    --port      The row's port (with --host)
+    --protocol  The row's protocol, tcp or udp (with --host)
+    --report    Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help scope add ===
+
+  Add scope rows from records on stdin, or one from flags<SP:63>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt scope add [--flags]<SP:68>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt scope add < records.jsonl<SP:62>
+    rpt scope add --host h [--port n] [--protocol tcp|udp] [--id S-NNN] [--col name=value]...<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --col       Another column's value, name=value (with --host; repeatable)
+    --dry-run   Check the write and print what it would give, and write nothing
+    --host      Add one row for this host, address, range or CIDR instead of reading stdin
+    --id        The row's ID (with --host); default: the next free S-NNN
+    --port      The row's port (with --host)
+    --protocol  The row's protocol, tcp or udp (with --host)
+
+=== rpt scope set --help ===
+
+  Change one column of a scope row; a new id or host carries into the findings citing it<SP:32>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt scope set <id> <column> <value> [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --cleanup  Drop the finding targets the change leaves dangling or unfit
+    --dry-run  Check the write and print what it would give, and write nothing
+    --force    Leave finding targets citing the row dangling, or unfit for it
+    -h --help  Help for set
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help scope set ===
+
+  Change one column of a scope row; a new id or host carries into the findings citing it<SP:32>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt scope set <id> <column> <value> [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --cleanup  Drop the finding targets the change leaves dangling or unfit
+    --dry-run  Check the write and print what it would give, and write nothing
+    --force    Leave finding targets citing the row dangling, or unfit for it
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+
+=== rpt scope unset --help ===
+
+  Empty columns of a scope row<SP:90>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt scope unset <id> <column>... [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    -h --help  Help for unset
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help scope unset ===
+
+  Empty columns of a scope row<SP:90>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt scope unset <id> <column>... [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --dry-run  Check the write and print what it would give, and write nothing
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+
+=== rpt scope remove --help ===
+
+  Remove scope rows<SP:101>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt scope remove <id>... [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --cleanup  Drop the finding targets the change leaves dangling or unfit
+    --dry-run  Check the write and print what it would give, and write nothing
+    --force    Leave finding targets citing the row dangling, or unfit for it
+    -h --help  Help for remove
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+    --yes      Remove without asking; needed when stdin or stderr isn't a terminal
+
+=== rpt help scope remove ===
+
+  Remove scope rows<SP:101>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt scope remove <id>... [--flags]<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --cleanup  Drop the finding targets the change leaves dangling or unfit
+    --dry-run  Check the write and print what it would give, and write nothing
+    --force    Leave finding targets citing the row dangling, or unfit for it
+    --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
+    --yes      Remove without asking; needed when stdin or stderr isn't a terminal
+
+=== rpt scope match --help ===
+
+  Attribute the targets of findings on stdin to scope rows<SP:62>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt scope match [--flags]<SP:57>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt-nessus scan.nessus | rpt scope match [--drop-out-of-scope] | rpt finding add<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --drop-out-of-scope  Drop targets that fall in no scope row, and findings left with none
+    -h --help            Help for match
+    --json               Write JSON Lines even on a terminal
+    --report             Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help scope match ===
+
+  Attribute the targets of findings on stdin to scope rows<SP:62>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt scope match [--flags]<SP:57>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt-nessus scan.nessus | rpt scope match [--drop-out-of-scope] | rpt finding add<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --drop-out-of-scope  Drop targets that fall in no scope row, and findings left with none
+
+=== rpt --help (plugins) ===
+
+  Write penetration-test reports as plain files.<SP:72>
+<SP:120>
+  Any other command runs the rpt-<command> plugin on PATH; 'rpt help' lists every command.<SP:30>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt [command] [--flags]<SP:2>
+<SP:12>
+  COMMANDS<SP:2>
+<SP:12>
+    assemble                             Print the whole report as one record for renderers
+    completion bash|zsh|fish|powershell  Print the shell completion script for bash, zsh, fish or powershell
+    config [command]                     Get, set and unset the report config, plugin settings included
+    evidence [command]                   Get, add, set, unset and remove the files findings and pages list and link; prune removes files nothing references
+    finding [command]                    Get, add, set, unset and remove findings
+    help [command [action]] [--flags]    List the commands rpt can run, built-in and plugin; with a command, show its usage
+    ls [dir] [--flags]                   List the reports at or under a folder, or with --current the one rpt acts on
+    new <dir> [--flags]                  Create an empty report in a new or empty folder
+    page [command]                       Get, add, set, unset and remove pages of report-level prose
+    scope [command]                      Get, add, set, unset and remove scope rows; match attributes finding targets to them
+    table                                Show records from stdin as tables on a terminal, and pass them on unchanged elsewhere
+    validate [id...] [--flags]           Check the report, or the records on stdin, and print the problems
+    version                              Print the rpt, record schema and report format versions
+<SP:19>
+  PLUGIN COMMANDS<SP:2>
+<SP:19>
+    minimal                              The plugin /proc/self/cwd/plugins/rpt-minimal
+    tag                                  The plugin /proc/self/cwd/plugins/rpt-tag
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    -h --help                            Help for rpt
+    --json                               Write JSON Lines even on a terminal
+    --report                             Report folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)
+
+=== rpt help tag ===
+
+  Tag findings<SP:106>
+<SP:120>
+  input: records<SP:104>
+  output: records<SP:103>
+  roles: filter<SP:105>
+  plugin: /proc/self/cwd/plugins/rpt-tag<SP:80>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt tag<SP:32>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt tag --label name < findings.jsonl<SP:2>
+
+=== rpt help minimal ===
+
+  A minimal plugin<SP:102>
+<SP:120>
+  plugin: /proc/self/cwd/plugins/rpt-minimal<SP:76>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    rpt minimal<SP:9>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    rpt minimal [args]<SP:2>
+
+=== end ===

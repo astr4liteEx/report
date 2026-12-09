@@ -1,0 +1,209 @@
+=== root narrow, no color ===
+
+  <ESC>[mWrite penetration-test reports as plain files.<ESC>[m<SP:2>
+  <ESC>[m<ESC>[m<SP:48>
+  <ESC>[mAny other command runs the rpt-<command> plugin<ESC>[m<SP:1>
+  <ESC>[mon PATH; 'rpt help' lists every command.<ESC>[m<SP:8>
+<SP:9>
+  <ESC>[1mUSAGE<ESC>[m<SP:2>
+<SP:9>
+    <ESC>[mrpt [command] [--flags]<ESC>[m<SP:2>
+<SP:12>
+  <ESC>[1mCOMMANDS<ESC>[m<SP:2>
+<SP:12>
+    <ESC>[massemble<ESC>[m                             <ESC>[mPrint the whole report as one record for renderers<ESC>[m
+    <ESC>[mcompletion bash|zsh|fish|powershell<ESC>[m  <ESC>[mPrint the shell completion script for bash, zsh, fish or powershell<ESC>[m
+    <ESC>[mconfig<ESC>[m [command]                     <ESC>[mGet, set and unset the report config, plugin settings included<ESC>[m
+    <ESC>[mevidence<ESC>[m [command]                   <ESC>[mGet, add, set, unset and remove the files findings and pages list and link; prune removes files nothing references<ESC>[m
+    <ESC>[mfinding<ESC>[m [command]                    <ESC>[mGet, add, set, unset and remove findings<ESC>[m
+    <ESC>[mhelp<ESC>[m [command [action]] [--flags]    <ESC>[mList the commands rpt can run, built-in and plugin; with a command, show its usage<ESC>[m
+    <ESC>[mls<ESC>[m [dir] [--flags]                   <ESC>[mList the reports at or under a folder, or with --current the one rpt acts on<ESC>[m
+    <ESC>[mnew <dir><ESC>[m [--flags]                  <ESC>[mCreate an empty report in a new or empty folder<ESC>[m
+    <ESC>[mpage<ESC>[m [command]                       <ESC>[mGet, add, set, unset and remove pages of report-level prose<ESC>[m
+    <ESC>[mscope<ESC>[m [command]                      <ESC>[mGet, add, set, unset and remove scope rows; match attributes finding targets to them<ESC>[m
+    <ESC>[mtable<ESC>[m                                <ESC>[mShow records from stdin as tables on a terminal, and pass them on unchanged elsewhere<ESC>[m
+    <ESC>[mvalidate<ESC>[m [id...] [--flags]           <ESC>[mCheck the report, or the records on stdin, and print the problems<ESC>[m
+    <ESC>[mversion<ESC>[m                              <ESC>[mPrint the rpt, record schema and report format versions<ESC>[m
+<SP:9>
+  <ESC>[1mFLAGS<ESC>[m<SP:2>
+<SP:9>
+    <ESC>[m-h --help<ESC>[m                            <ESC>[mHelp for rpt<ESC>[m
+    <ESC>[m--json<ESC>[m                               <ESC>[mWrite JSON Lines even on a terminal<ESC>[m
+    <ESC>[m--report<ESC>[m                             <ESC>[mReport folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)<ESC>[m
+
+=== root, color ===
+
+  <ESC>[37mWrite penetration-test reports as plain files.<ESC>[m<SP:32>
+  <ESC>[37m<ESC>[m<SP:78>
+  <ESC>[37mAny other command runs the rpt-<command> plugin on PATH; 'rpt help' lists<ESC>[m<SP:5>
+  <ESC>[37mevery command.<ESC>[m<SP:64>
+<SP:9>
+  <ESC>[1;34mUSAGE<ESC>[m<SP:2>
+<SP:9>
+    <ESC>[37mrpt [command] [--flags]<ESC>[m<SP:2>
+<SP:12>
+  <ESC>[1;34mCOMMANDS<ESC>[m<SP:2>
+<SP:12>
+    <ESC>[36massemble<ESC>[m                             <ESC>[37mPrint the whole report as one record for renderers<ESC>[m
+    <ESC>[36mcompletion bash|zsh|fish|powershell<ESC>[m  <ESC>[37mPrint the shell completion script for bash, zsh, fish or powershell<ESC>[m
+    <ESC>[36mconfig<ESC>[m [command]                     <ESC>[37mGet, set and unset the report config, plugin settings included<ESC>[m
+    <ESC>[36mevidence<ESC>[m [command]                   <ESC>[37mGet, add, set, unset and remove the files findings and pages list and link; prune removes files nothing references<ESC>[m
+    <ESC>[36mfinding<ESC>[m [command]                    <ESC>[37mGet, add, set, unset and remove findings<ESC>[m
+    <ESC>[36mhelp<ESC>[m [command [action]] [--flags]    <ESC>[37mList the commands rpt can run, built-in and plugin; with a command, show its usage<ESC>[m
+    <ESC>[36mls<ESC>[m [dir] [--flags]                   <ESC>[37mList the reports at or under a folder, or with --current the one rpt acts on<ESC>[m
+    <ESC>[36mnew <dir><ESC>[m [--flags]                  <ESC>[37mCreate an empty report in a new or empty folder<ESC>[m
+    <ESC>[36mpage<ESC>[m [command]                       <ESC>[37mGet, add, set, unset and remove pages of report-level prose<ESC>[m
+    <ESC>[36mscope<ESC>[m [command]                      <ESC>[37mGet, add, set, unset and remove scope rows; match attributes finding targets to them<ESC>[m
+    <ESC>[36mtable<ESC>[m                                <ESC>[37mShow records from stdin as tables on a terminal, and pass them on unchanged elsewhere<ESC>[m
+    <ESC>[36mvalidate<ESC>[m [id...] [--flags]           <ESC>[37mCheck the report, or the records on stdin, and print the problems<ESC>[m
+    <ESC>[36mversion<ESC>[m                              <ESC>[37mPrint the rpt, record schema and report format versions<ESC>[m
+<SP:9>
+  <ESC>[1;34mFLAGS<ESC>[m<SP:2>
+<SP:9>
+    <ESC>[35m-h --help<ESC>[m                            <ESC>[37mHelp for rpt<ESC>[m
+    <ESC>[35m--json<ESC>[m                               <ESC>[37mWrite JSON Lines even on a terminal<ESC>[m
+    <ESC>[35m--report<ESC>[m                             <ESC>[37mReport folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)<ESC>[m
+
+=== root wide, no color ===
+
+  <ESC>[mWrite penetration-test reports as plain files.<ESC>[m<SP:72>
+  <ESC>[m<ESC>[m<SP:118>
+  <ESC>[mAny other command runs the rpt-<command> plugin on PATH; 'rpt help' lists every command.<ESC>[m<SP:30>
+<SP:9>
+  <ESC>[1mUSAGE<ESC>[m<SP:2>
+<SP:9>
+    <ESC>[mrpt [command] [--flags]<ESC>[m<SP:2>
+<SP:12>
+  <ESC>[1mCOMMANDS<ESC>[m<SP:2>
+<SP:12>
+    <ESC>[massemble<ESC>[m                             <ESC>[mPrint the whole report as one record for renderers<ESC>[m
+    <ESC>[mcompletion bash|zsh|fish|powershell<ESC>[m  <ESC>[mPrint the shell completion script for bash, zsh, fish or powershell<ESC>[m
+    <ESC>[mconfig<ESC>[m [command]                     <ESC>[mGet, set and unset the report config, plugin settings included<ESC>[m
+    <ESC>[mevidence<ESC>[m [command]                   <ESC>[mGet, add, set, unset and remove the files findings and pages list and link; prune removes files nothing references<ESC>[m
+    <ESC>[mfinding<ESC>[m [command]                    <ESC>[mGet, add, set, unset and remove findings<ESC>[m
+    <ESC>[mhelp<ESC>[m [command [action]] [--flags]    <ESC>[mList the commands rpt can run, built-in and plugin; with a command, show its usage<ESC>[m
+    <ESC>[mls<ESC>[m [dir] [--flags]                   <ESC>[mList the reports at or under a folder, or with --current the one rpt acts on<ESC>[m
+    <ESC>[mnew <dir><ESC>[m [--flags]                  <ESC>[mCreate an empty report in a new or empty folder<ESC>[m
+    <ESC>[mpage<ESC>[m [command]                       <ESC>[mGet, add, set, unset and remove pages of report-level prose<ESC>[m
+    <ESC>[mscope<ESC>[m [command]                      <ESC>[mGet, add, set, unset and remove scope rows; match attributes finding targets to them<ESC>[m
+    <ESC>[mtable<ESC>[m                                <ESC>[mShow records from stdin as tables on a terminal, and pass them on unchanged elsewhere<ESC>[m
+    <ESC>[mvalidate<ESC>[m [id...] [--flags]           <ESC>[mCheck the report, or the records on stdin, and print the problems<ESC>[m
+    <ESC>[mversion<ESC>[m                              <ESC>[mPrint the rpt, record schema and report format versions<ESC>[m
+<SP:9>
+  <ESC>[1mFLAGS<ESC>[m<SP:2>
+<SP:9>
+    <ESC>[m-h --help<ESC>[m                            <ESC>[mHelp for rpt<ESC>[m
+    <ESC>[m--json<ESC>[m                               <ESC>[mWrite JSON Lines even on a terminal<ESC>[m
+    <ESC>[m--report<ESC>[m                             <ESC>[mReport folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)<ESC>[m
+
+=== finding add, color ===
+
+  <ESC>[37mAdd findings from records on stdin, or one from flags<ESC>[m<SP:25>
+<SP:9>
+  <ESC>[1;34mUSAGE<ESC>[m<SP:2>
+<SP:9>
+    <ESC>[37mrpt<ESC>[36m finding add<ESC>[m [--flags]<ESC>[m<SP:46>
+<SP:12>
+  <ESC>[1;34mEXAMPLES<ESC>[m<SP:2>
+<SP:12>
+    <ESC>[37mrpt <ESC>[36mfinding<ESC>[m <ESC>[36madd<ESC>[m < records.jsonl<ESC>[m<SP:40>
+    <ESC>[37mrpt <ESC>[36mfinding<ESC>[m <ESC>[36madd<ESC>[m <ESC>[35m--title<ESC>[m <ESC>[37mt<ESC>[m <ESC>[35m--severity<ESC>[m <ESC>[37ms<ESC>[m <ESC>[37m[--target<ESC>[m <ESC>[37mS-N]...<ESC>[m <ESC>[37m[--id<ESC>[m <ESC>[37mF-NNN]<ESC>[m<ESC>[m<SP:2>
+<SP:9>
+  <ESC>[1;34mFLAGS<ESC>[m<SP:2>
+<SP:9>
+    <ESC>[35m--dry-run<ESC>[m   <ESC>[37mCheck the write and print what it would give, and write nothing<ESC>[m
+    <ESC>[35m-h --help<ESC>[m   <ESC>[37mHelp for add<ESC>[m
+    <ESC>[35m--id<ESC>[m        <ESC>[37mThe finding's ID (with --title); default: the next free one<ESC>[m
+    <ESC>[35m--json<ESC>[m      <ESC>[37mWrite JSON Lines even on a terminal<ESC>[m
+    <ESC>[35m--report<ESC>[m    <ESC>[37mReport folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)<ESC>[m
+    <ESC>[35m--severity<ESC>[m  <ESC>[37mThe finding's severity (with --title)<ESC>[m
+    <ESC>[35m--target<ESC>[m    <ESC>[37mA target: a scope ID, or a map like '{scope: S-20, host: 10.0.1.5, port: 22}' (with --title; repeatable)<ESC>[m
+    <ESC>[35m--title<ESC>[m     <ESC>[37mWrite one finding with this title instead of reading stdin<ESC>[m
+
+=== scope match, no color ===
+
+  <ESC>[mAttribute the targets of findings on stdin to scope rows<ESC>[m<SP:22>
+<SP:9>
+  <ESC>[1mUSAGE<ESC>[m<SP:2>
+<SP:9>
+    <ESC>[mrpt<ESC>[m scope match<ESC>[m [--flags]<ESC>[m<SP:49>
+<SP:12>
+  <ESC>[1mEXAMPLES<ESC>[m<SP:2>
+<SP:12>
+    <ESC>[m<ESC>[mrpt-nessus<ESC>[m <ESC>[mscan.nessus<ESC>[m | rpt <ESC>[mscope<ESC>[m <ESC>[mmatch<ESC>[m <ESC>[m[--drop-out-of-scope]<ESC>[m | <ESC>[mrpt<ESC>[m <ESC>[mfi…<ESC>[m<ESC>[m<ESC>[m<ESC>[m<SP:2>
+<SP:9>
+  <ESC>[1mFLAGS<ESC>[m<SP:2>
+<SP:9>
+    <ESC>[m--drop-out-of-scope<ESC>[m  <ESC>[mDrop targets that fall in no scope row, and findings left with none<ESC>[m
+    <ESC>[m-h --help<ESC>[m            <ESC>[mHelp for match<ESC>[m
+    <ESC>[m--json<ESC>[m               <ESC>[mWrite JSON Lines even on a terminal<ESC>[m
+    <ESC>[m--report<ESC>[m             <ESC>[mReport folder (default $RPT_REPORT_DIR, then the nearest folder with rpt.yaml)<ESC>[m
+
+=== plugin help, color ===
+
+  <ESC>[37mTag findings<ESC>[m<SP:66>
+  <ESC>[37m<ESC>[m<SP:78>
+  <ESC>[37minput: records<ESC>[m<SP:64>
+  <ESC>[37moutput: records<ESC>[m<SP:63>
+  <ESC>[37mroles: filter<ESC>[m<SP:65>
+  <ESC>[37mplugin: /proc/self/cwd/plugins/rpt-tag<ESC>[m<SP:40>
+<SP:9>
+  <ESC>[1;34mUSAGE<ESC>[m<SP:2>
+<SP:9>
+    <ESC>[37mrpt<ESC>[36m tag<ESC>[m<ESC>[m<SP:32>
+<SP:12>
+  <ESC>[1;34mEXAMPLES<ESC>[m<SP:2>
+<SP:12>
+    <ESC>[37mrpt <ESC>[37mtag<ESC>[m <ESC>[35m--label<ESC>[m <ESC>[37mname<ESC>[m < findings.jsonl<ESC>[m<SP:2>
+
+=== help list, no color ===
+<ESC>[m╭<ESC>[m<ESC>[m────────────<ESC>[m<ESC>[m┬<ESC>[m<ESC>[m─────────<ESC>[m<ESC>[m┬<ESC>[m<ESC>[m────────────────────────────────────────────────────────────────────────────────────────<ESC>[m<ESC>[m┬<ESC>[m<ESC>[m──────<ESC>[m<ESC>[m╮<ESC>[m
+<ESC>[m│<ESC>[m <ESC>[1mNAME<ESC>[m       <ESC>[m│<ESC>[m <ESC>[1mSOURCE<ESC>[m  <ESC>[m│<ESC>[m <ESC>[1mSUMMARY<ESC>[m                                                                                <ESC>[m│<ESC>[m <ESC>[1mPATH<ESC>[m <ESC>[m│<ESC>[m
+<ESC>[m├<ESC>[m<ESC>[m────────────<ESC>[m<ESC>[m┼<ESC>[m<ESC>[m─────────<ESC>[m<ESC>[m┼<ESC>[m<ESC>[m────────────────────────────────────────────────────────────────────────────────────────<ESC>[m<ESC>[m┼<ESC>[m<ESC>[m──────<ESC>[m<ESC>[m┤<ESC>[m
+<ESC>[m│<ESC>[m assemble   <ESC>[m│<ESC>[m builtin <ESC>[m│<ESC>[m Print the whole report as one record for renderers                                     <ESC>[m│<ESC>[m      <ESC>[m│<ESC>[m
+<ESC>[m│<ESC>[m completion <ESC>[m│<ESC>[m builtin <ESC>[m│<ESC>[m Print the shell completion script for bash, zsh, fish or powershell                    <ESC>[m│<ESC>[m      <ESC>[m│<ESC>[m
+<ESC>[m│<ESC>[m config     <ESC>[m│<ESC>[m builtin <ESC>[m│<ESC>[m Get, set and unset the report config, plugin settings included                         <ESC>[m│<ESC>[m      <ESC>[m│<ESC>[m
+<ESC>[m│<ESC>[m evidence   <ESC>[m│<ESC>[m builtin <ESC>[m│<ESC>[m Get, add, set, unset and remove the files findings and pages list and link; prune      <ESC>[m│<ESC>[m      <ESC>[m│<ESC>[m
+<ESC>[m│<ESC>[m            <ESC>[m│<ESC>[m         <ESC>[m│<ESC>[m removes files nothing references                                                       <ESC>[m│<ESC>[m      <ESC>[m│<ESC>[m
+<ESC>[m│<ESC>[m finding    <ESC>[m│<ESC>[m builtin <ESC>[m│<ESC>[m Get, add, set, unset and remove findings                                               <ESC>[m│<ESC>[m      <ESC>[m│<ESC>[m
+<ESC>[m│<ESC>[m help       <ESC>[m│<ESC>[m builtin <ESC>[m│<ESC>[m List the commands rpt can run, built-in and plugin; with a command, show its usage     <ESC>[m│<ESC>[m      <ESC>[m│<ESC>[m
+<ESC>[m│<ESC>[m ls         <ESC>[m│<ESC>[m builtin <ESC>[m│<ESC>[m List the reports at or under a folder, or with --current the one rpt acts on           <ESC>[m│<ESC>[m      <ESC>[m│<ESC>[m
+<ESC>[m│<ESC>[m new        <ESC>[m│<ESC>[m builtin <ESC>[m│<ESC>[m Create an empty report in a new or empty folder                                        <ESC>[m│<ESC>[m      <ESC>[m│<ESC>[m
+<ESC>[m│<ESC>[m page       <ESC>[m│<ESC>[m builtin <ESC>[m│<ESC>[m Get, add, set, unset and remove pages of report-level prose                            <ESC>[m│<ESC>[m      <ESC>[m│<ESC>[m
+<ESC>[m│<ESC>[m scope      <ESC>[m│<ESC>[m builtin <ESC>[m│<ESC>[m Get, add, set, unset and remove scope rows; match attributes finding targets to them   <ESC>[m│<ESC>[m      <ESC>[m│<ESC>[m
+<ESC>[m│<ESC>[m table      <ESC>[m│<ESC>[m builtin <ESC>[m│<ESC>[m Show records from stdin as tables on a terminal, and pass them on unchanged elsewhere  <ESC>[m│<ESC>[m      <ESC>[m│<ESC>[m
+<ESC>[m│<ESC>[m validate   <ESC>[m│<ESC>[m builtin <ESC>[m│<ESC>[m Check the report, or the records on stdin, and print the problems                      <ESC>[m│<ESC>[m      <ESC>[m│<ESC>[m
+<ESC>[m│<ESC>[m version    <ESC>[m│<ESC>[m builtin <ESC>[m│<ESC>[m Print the rpt, record schema and report format versions                                <ESC>[m│<ESC>[m      <ESC>[m│<ESC>[m
+<ESC>[m╰<ESC>[m<ESC>[m────────────<ESC>[m<ESC>[m┴<ESC>[m<ESC>[m─────────<ESC>[m<ESC>[m┴<ESC>[m<ESC>[m────────────────────────────────────────────────────────────────────────────────────────<ESC>[m<ESC>[m┴<ESC>[m<ESC>[m──────<ESC>[m<ESC>[m╯<ESC>[m
+=== help list, color ===
+<ESC>[90m╭<ESC>[m<ESC>[90m────────────<ESC>[m<ESC>[90m┬<ESC>[m<ESC>[90m─────────<ESC>[m<ESC>[90m┬<ESC>[m<ESC>[90m────────────────────────────────────────────────<ESC>[m<ESC>[90m┬<ESC>[m<ESC>[90m──────<ESC>[m<ESC>[90m╮<ESC>[m
+<ESC>[90m│<ESC>[m <ESC>[1mNAME<ESC>[m       <ESC>[90m│<ESC>[m <ESC>[1mSOURCE<ESC>[m  <ESC>[90m│<ESC>[m <ESC>[1mSUMMARY<ESC>[m                                        <ESC>[90m│<ESC>[m <ESC>[1mPATH<ESC>[m <ESC>[90m│<ESC>[m
+<ESC>[90m├<ESC>[m<ESC>[90m────────────<ESC>[m<ESC>[90m┼<ESC>[m<ESC>[90m─────────<ESC>[m<ESC>[90m┼<ESC>[m<ESC>[90m────────────────────────────────────────────────<ESC>[m<ESC>[90m┼<ESC>[m<ESC>[90m──────<ESC>[m<ESC>[90m┤<ESC>[m
+<ESC>[90m│<ESC>[m assemble   <ESC>[90m│<ESC>[m builtin <ESC>[90m│<ESC>[m Print the whole report as one record for       <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m            <ESC>[90m│<ESC>[m         <ESC>[90m│<ESC>[m renderers                                      <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m completion <ESC>[90m│<ESC>[m builtin <ESC>[90m│<ESC>[m Print the shell completion script for bash,    <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m            <ESC>[90m│<ESC>[m         <ESC>[90m│<ESC>[m zsh, fish or powershell                        <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m config     <ESC>[90m│<ESC>[m builtin <ESC>[90m│<ESC>[m Get, set and unset the report config, plugin   <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m            <ESC>[90m│<ESC>[m         <ESC>[90m│<ESC>[m settings included                              <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m evidence   <ESC>[90m│<ESC>[m builtin <ESC>[90m│<ESC>[m Get, add, set, unset and remove the files      <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m            <ESC>[90m│<ESC>[m         <ESC>[90m│<ESC>[m findings and pages list and link; prune        <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m            <ESC>[90m│<ESC>[m         <ESC>[90m│<ESC>[m removes files nothing references               <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m finding    <ESC>[90m│<ESC>[m builtin <ESC>[90m│<ESC>[m Get, add, set, unset and remove findings       <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m help       <ESC>[90m│<ESC>[m builtin <ESC>[90m│<ESC>[m List the commands rpt can run, built-in and    <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m            <ESC>[90m│<ESC>[m         <ESC>[90m│<ESC>[m plugin; with a command, show its usage         <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m ls         <ESC>[90m│<ESC>[m builtin <ESC>[90m│<ESC>[m List the reports at or under a folder, or with <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m            <ESC>[90m│<ESC>[m         <ESC>[90m│<ESC>[m --current the one rpt acts on                  <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m new        <ESC>[90m│<ESC>[m builtin <ESC>[90m│<ESC>[m Create an empty report in a new or empty       <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m            <ESC>[90m│<ESC>[m         <ESC>[90m│<ESC>[m folder                                         <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m page       <ESC>[90m│<ESC>[m builtin <ESC>[90m│<ESC>[m Get, add, set, unset and remove pages of       <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m            <ESC>[90m│<ESC>[m         <ESC>[90m│<ESC>[m report-level prose                             <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m scope      <ESC>[90m│<ESC>[m builtin <ESC>[90m│<ESC>[m Get, add, set, unset and remove scope rows;    <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m            <ESC>[90m│<ESC>[m         <ESC>[90m│<ESC>[m match attributes finding targets to them       <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m table      <ESC>[90m│<ESC>[m builtin <ESC>[90m│<ESC>[m Show records from stdin as tables on a         <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m            <ESC>[90m│<ESC>[m         <ESC>[90m│<ESC>[m terminal, and pass them on unchanged elsewhere <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m validate   <ESC>[90m│<ESC>[m builtin <ESC>[90m│<ESC>[m Check the report, or the records on stdin, and <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m            <ESC>[90m│<ESC>[m         <ESC>[90m│<ESC>[m print the problems                             <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m version    <ESC>[90m│<ESC>[m builtin <ESC>[90m│<ESC>[m Print the rpt, record schema and report format <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m            <ESC>[90m│<ESC>[m         <ESC>[90m│<ESC>[m versions                                       <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m╰<ESC>[m<ESC>[90m────────────<ESC>[m<ESC>[90m┴<ESC>[m<ESC>[90m─────────<ESC>[m<ESC>[90m┴<ESC>[m<ESC>[90m────────────────────────────────────────────────<ESC>[m<ESC>[90m┴<ESC>[m<ESC>[90m──────<ESC>[m<ESC>[90m╯<ESC>[m
+=== end ===

@@ -12,6 +12,8 @@ import (
 
 	"github.com/spf13/cobra"
 
+	ckrecord "github.com/astr4liteEx/chainkit/record"
+	ckterm "github.com/astr4liteEx/chainkit/term"
 	"github.com/astr4liteEx/rpt/internal/cli"
 	"github.com/astr4liteEx/rpt/internal/report"
 	"github.com/astr4liteEx/rpt/sdk"
@@ -31,7 +33,13 @@ func (e *env) problem(p report.Problem) error {
 	rec := report.ProblemRecord(p)
 	rec.Command = e.command
 	if e.diag != nil {
-		e.diag.Print(cli.Diagnostic{Path: p.Path, Rule: p.Rule, Message: p.Message, Error: p.Level == report.Error, Line: p.Line})
+		level := ckrecord.Warning
+		if p.Level == report.Error {
+			level = ckrecord.Error
+		}
+		if err := e.diag.Print(ckrecord.Problem{Path: p.Path, Line: p.Line, Rule: p.Rule, Level: level, Message: p.Message, Command: e.command}); err != nil {
+			return err
+		}
 	} else {
 		level := slog.LevelError
 		if p.Level != report.Error {
@@ -308,9 +316,9 @@ func (e *env) checkRevs(ifRev []string, revs map[string]string) error {
 func (e *env) confirm(what []string) bool {
 	var lines []string
 	for _, w := range what {
-		lines = append(lines, cli.CleanLine(w))
+		lines = append(lines, ckterm.CleanLine(w))
 	}
-	fmt.Fprintln(e.stderr, cli.Box("Remove:\n  "+strings.Join(lines, "\n  ")))
+	fmt.Fprintln(e.stderr, cli.NewStyle(e.stderr).Box("Remove:\n  "+strings.Join(lines, "\n  ")))
 	fmt.Fprint(e.stderr, "Remove? [y/N] ")
 	answer, _ := bufio.NewReader(e.stdin).ReadString('\n')
 	return strings.EqualFold(strings.TrimSpace(answer), "y") || strings.EqualFold(strings.TrimSpace(answer), "yes")

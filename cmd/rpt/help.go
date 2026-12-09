@@ -9,7 +9,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/astr4liteEx/rpt/internal/cli"
+	ckcli "github.com/astr4liteEx/chainkit/cli"
+	ckterm "github.com/astr4liteEx/chainkit/term"
 	"github.com/astr4liteEx/rpt/internal/plugin"
 	"github.com/astr4liteEx/rpt/internal/report"
 	"github.com/astr4liteEx/rpt/sdk"
@@ -22,52 +23,6 @@ func (e *env) commands() []*cobra.Command {
 		e.docCommand(report.FindingKind), e.helpCommand(), e.lsCommand(), e.newCommand(),
 		e.docCommand(report.PageKind), e.scopeCommand(), e.tableCommand(), e.validateCommand(), e.versionCommand(),
 	}
-}
-
-// builtin is the built-in command name, or nil.
-func (e *env) builtin(name string) *cobra.Command {
-	for _, c := range e.commands() {
-		if c.Name() == name {
-			return c
-		}
-	}
-	return nil
-}
-
-// record is a built-in as a command record: its usage lines from its
-// examples, or its use; for a noun, each action's.
-func record(c *cobra.Command) sdk.Command {
-	r := sdk.Command{Kind: "command", Name: c.Name(), Source: sdk.SourceBuiltin}
-	r.Summary, r.Input, r.Output = c.Short, c.Annotations["input"], c.Annotations["output"]
-	if roles := c.Annotations["roles"]; roles != "" {
-		r.Roles = strings.Split(roles, ",")
-	}
-	forms := func(c *cobra.Command, parent string) []string {
-		if c.Example != "" {
-			var out []string
-			for _, l := range strings.Split(c.Example, "\n") {
-				out = append(out, strings.TrimSpace(l))
-			}
-			return out
-		}
-		return []string{parent + " " + c.Use}
-	}
-	if c.HasSubCommands() {
-		usage := []string{"rpt " + c.Name() + " <action>"}
-		for _, sub := range c.Commands() {
-			usage = append(usage, strings.Join(forms(sub, "rpt "+c.Name()), ", or "))
-		}
-		r.Usage = strings.Join(usage, " | ")
-	} else {
-		r.Usage = strings.Join(forms(c, "rpt"), ", or ")
-	}
-	return r
-}
-
-// describe prints a built-in's command record, as a plugin answers
-// --describe.
-func (e *env) describe(name string) error {
-	return cli.NewOutput(e.stdout, false, true).Write(record(e.builtin(name)))
 }
 
 // pluginRecords describes the plugins on PATH. A plugin named like a
@@ -114,8 +69,13 @@ func (e *env) helpCommand() *cobra.Command {
 			if len(args) > 0 {
 				return e.helpFor(cmd.Root(), args)
 			}
-			for _, c := range e.commands() {
-				if err := e.out.Write(record(c)); err != nil {
+			for _, c := range cmd.Root().Commands() {
+				if c.GroupID != "builtin" {
+					continue
+				}
+				r := ckcli.DescribeCommand(c)
+				r.Kind = "command" // DescribeCommand leaves the kind to Emit
+				if err := e.out.Write(r); err != nil {
 					return err
 				}
 			}
@@ -183,8 +143,8 @@ func (e *env) completionCommand() *cobra.Command {
 func (e *env) runPlugin(name string, args []string) int {
 	p, err := plugin.Lookup(os.Getenv("PATH"), name)
 	if errors.Is(err, plugin.ErrNotFound) {
-		fmt.Fprintf(e.stderr, "rpt: unknown command %q: not built in, and no rpt-%s on PATH\nRun 'rpt help' for the commands.\n", cli.CleanLine(name), cli.CleanLine(name))
-		return cli.ExitUsage
+		fmt.Fprintf(e.stderr, "rpt: unknown command %q: not built in, and no rpt-%s on PATH\nRun 'rpt help' for the commands.\n", ckterm.CleanLine(name), ckterm.CleanLine(name))
+		return ckcli.ExitUsage
 	}
 	dir, _ := e.reportDir()
 	d := describer(dir)
@@ -200,7 +160,7 @@ func (e *env) runPlugin(name string, args []string) int {
 	code, err := plugin.Exec(p, args, d.Env)
 	if err != nil {
 		e.log.Error(fmt.Sprintf("plugin %s: %v", name, err))
-		return cli.ExitPluginFailed
+		return ckcli.ExitExtensionFailed
 	}
 	return code
 }
@@ -218,24 +178,24 @@ func pluginCompletion(p plugin.Plugin) cobra.CompletionFunc {
 // rpt's own flags don't show as the plugin's. rpt doesn't know a
 // plugin's flags; its usage names them.
 func (e *env) pluginHelp(root *cobra.Command, r sdk.Command) error {
-	long := cli.Clean(r.Summary)
+	long := ckterm.CleanBlock(r.Summary)
 	var about []string
 	if r.Input != "" {
-		about = append(about, "input: "+cli.Clean(r.Input))
+		about = append(about, "input: "+ckterm.CleanLine(r.Input))
 	}
 	if r.Output != "" {
-		about = append(about, "output: "+cli.Clean(r.Output))
+		about = append(about, "output: "+ckterm.CleanLine(r.Output))
 	}
 	if len(r.Roles) > 0 {
-		about = append(about, "roles: "+cli.Clean(strings.Join(r.Roles, ", ")))
+		about = append(about, "roles: "+ckterm.CleanLine(strings.Join(r.Roles, ", ")))
 	}
-	about = append(about, "plugin: "+cli.Clean(r.Path))
+	about = append(about, "plugin: "+ckterm.CleanLine(r.Path))
 	long += "\n\n" + strings.Join(about, "\n")
-	usage := cli.Clean(r.Usage)
+	usage := ckterm.CleanLine(r.Usage)
 	if usage == "" {
 		usage = "rpt " + r.Name + " [args]"
 	}
-	c := &cobra.Command{Use: "rpt " + r.Name, Short: cli.Clean(r.Summary), Long: long, Example: usage, Run: func(*cobra.Command, []string) {}}
+	c := &cobra.Command{Use: "rpt " + r.Name, Short: ckterm.CleanBlock(r.Summary), Long: long, Example: usage, Run: func(*cobra.Command, []string) {}}
 	c.SetOut(e.stdout)
 	root.HelpFunc()(c, nil)
 	return nil
