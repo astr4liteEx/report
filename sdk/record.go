@@ -1,6 +1,10 @@
 package sdk
 
-import "encoding/json/jsontext"
+import (
+	"encoding/json/jsontext"
+
+	"github.com/astr4liteEx/chainkit/record"
+)
 
 // The record kinds rpt reads and writes. A plugin's own kinds are
 // x-<plugin>[-<name>].
@@ -10,26 +14,56 @@ const (
 	KindScope    = "scope"
 	KindConfig   = "config"
 	KindEvidence = "evidence"
-	KindProblem  = "problem"
+	KindProblem  = record.KindProblem
 	KindReport   = "report"
 	KindLocation = "location"
-	KindCommand  = "command"
-	KindVersion  = "version"
+	KindCommand  = record.KindCommand
+	KindVersion  = record.KindVersion
 )
 
-// A Record is one of this package's record types; Emit sets its kind.
-type Record interface{ RecordKind() string }
+// The current version of each kind rpt's built-ins may newly produce.
+const (
+	SchemaVersionFinding  = 3
+	SchemaVersionPage     = 3
+	SchemaVersionScope    = 3
+	SchemaVersionConfig   = 3
+	SchemaVersionEvidence = 3
+	SchemaVersionReport   = 3
+	SchemaVersionLocation = 3
+)
 
-func (Finding) RecordKind() string     { return KindFinding }
-func (Page) RecordKind() string        { return KindPage }
-func (ScopeRow) RecordKind() string    { return KindScope }
-func (Config) RecordKind() string      { return KindConfig }
-func (Evidence) RecordKind() string    { return KindEvidence }
-func (Problem) RecordKind() string     { return KindProblem }
-func (Report) RecordKind() string      { return KindReport }
-func (Location) RecordKind() string    { return KindLocation }
-func (Command) RecordKind() string     { return KindCommand }
-func (VersionInfo) RecordKind() string { return KindVersion }
+// A Record is one of this package's record types: Emit sets its kind and
+// current schema version.
+type Record = record.Record
+
+// The shared base record kinds live in chainkit, so rpt and every other
+// tool write and read the same problem, command and version records.
+type (
+	Problem     = record.Problem
+	Command     = record.Command
+	VersionInfo = record.VersionInfo
+	Level       = record.Level
+)
+
+const (
+	Error   = record.Error
+	Warning = record.Warning
+)
+
+func (Finding) RecordKind() string            { return KindFinding }
+func (Page) RecordKind() string               { return KindPage }
+func (ScopeRow) RecordKind() string           { return KindScope }
+func (Config) RecordKind() string             { return KindConfig }
+func (Evidence) RecordKind() string           { return KindEvidence }
+func (Report) RecordKind() string             { return KindReport }
+func (Location) RecordKind() string           { return KindLocation }
+func (Finding) RecordSchemaVersion() int      { return SchemaVersionFinding }
+func (Page) RecordSchemaVersion() int         { return SchemaVersionPage }
+func (ScopeRow) RecordSchemaVersion() int     { return SchemaVersionScope }
+func (Config) RecordSchemaVersion() int       { return SchemaVersionConfig }
+func (Evidence) RecordSchemaVersion() int     { return SchemaVersionEvidence }
+func (Report) RecordSchemaVersion() int       { return SchemaVersionReport }
+func (Location) RecordSchemaVersion() int     { return SchemaVersionLocation }
 
 // Severity is a finding's severity level. The order of levels is set by
 // the report's config, not by this type.
@@ -50,6 +84,7 @@ const (
 // absolute path, and Assets is set.
 type Finding struct {
 	Kind     string            `json:"kind"`
+	SchemaVersion int    `json:"schema_version,omitzero"` // current version, set by Emit
 	ID       string            `json:"id,omitzero"`
 	Title    string            `json:"title"`
 	Targets  []Target          `json:"targets"` // the scope rows it was found on
@@ -91,6 +126,7 @@ type Target struct {
 // executive summary.
 type Page struct {
 	Kind     string   `json:"kind"`
+	SchemaVersion int    `json:"schema_version,omitzero"` // current version, set by Emit
 	ID       string   `json:"id"`
 	Title    string   `json:"title"`
 	Path     string   `json:"path,omitzero"` // relative to the report root
@@ -140,6 +176,7 @@ type Position struct {
 // define are left out.
 type Config struct {
 	Kind             string            `json:"kind"`
+	SchemaVersion int    `json:"schema_version,omitzero"` // current version, set by Emit
 	Format           int               `json:"format,omitzero"`
 	Severities       []Severity        `json:"severities,omitzero"`        // most severe first
 	Sections         map[string]string `json:"sections,omitzero"`          // fixed section key -> its heading
@@ -182,6 +219,7 @@ type Asset struct {
 // evidence folder nothing references (no owner, Ref or Source).
 type Evidence struct {
 	Kind    string `json:"kind"`
+	SchemaVersion int    `json:"schema_version,omitzero"` // current version, set by Emit
 	Finding string `json:"finding,omitzero"` // the owner, when a finding
 	Page    string `json:"page,omitzero"`    // the owner, when a page
 	Asset
@@ -194,6 +232,7 @@ type Evidence struct {
 // ScopeRow is a "scope" record: one in-scope asset, a row of scope.csv.
 type ScopeRow struct {
 	Kind     string `json:"kind"`
+	SchemaVersion int    `json:"schema_version,omitzero"` // current version, set by Emit
 	ID       string `json:"id"`
 	Host     string `json:"host"`
 	Port     int    `json:"port,omitzero"`     // absent: every port
@@ -203,35 +242,6 @@ type ScopeRow struct {
 	Lines *Lines `json:"lines,omitzero"`
 
 	// Extra holds the row's other columns and any unknown members.
-	Extra map[string]jsontext.Value `json:",embed"`
-}
-
-// Level is how serious a Problem is.
-type Level string
-
-// The problem levels. An error makes rpt validate exit 1.
-const (
-	Error   Level = "error"
-	Warning Level = "warning"
-)
-
-// Problem is a "problem" record: one broken rule that rpt or a checker
-// plugin found.
-type Problem struct {
-	Kind    string `json:"kind"`
-	Path    string `json:"path"`            // relative to the report root; "-" for stdin
-	Line    int    `json:"line,omitzero"`   // 1-based; absent when the problem has no line
-	Column  int    `json:"column,omitzero"` // 1-based byte in the line; only with Line
-	Rule    string `json:"rule"`
-	Level   Level  `json:"level"`
-	Message string `json:"message"`
-	Command string `json:"command,omitzero"` // the command that found it; never changed downstream
-	// Suggestions are replacements for the text the problem is about,
-	// best first; EndColumn is the 1-based byte, inclusive, it ends at.
-	Suggestions []string `json:"suggestions,omitzero"`
-	EndColumn   int      `json:"end_column,omitzero"`
-	Rev         string   `json:"rev,omitzero"` // the rev of the file the problem is in, as read
-
 	Extra map[string]jsontext.Value `json:",embed"`
 }
 
@@ -269,6 +279,7 @@ type Section struct {
 // and Findings are nil when its config doesn't parse.
 type Location struct {
 	Kind     string `json:"kind"`
+	SchemaVersion int    `json:"schema_version,omitzero"` // current version, set by Emit
 	Path     string `json:"path"` // absolute
 	Format   *int   `json:"format,omitzero"`
 	Findings *int   `json:"findings,omitzero"` // finding files that parse
@@ -276,26 +287,4 @@ type Location struct {
 	Extra map[string]jsontext.Value `json:",embed"`
 }
 
-// Command is a "command" record rpt help emits: something rpt <name> can
-// run, a built-in or a plugin, with what its --describe answer says.
-type Command struct {
-	Kind   string `json:"kind"`
-	Name   string `json:"name"`
-	Source string `json:"source"`        // "builtin" or "plugin"
-	Path   string `json:"path,omitzero"` // a plugin's absolute path
-	// Shadowed marks a plugin a built-in of the same name hides;
-	// Incompatible one whose requires this rpt doesn't fit.
-	Shadowed     bool `json:"shadowed,omitzero"`
-	Incompatible bool `json:"incompatible,omitzero"`
-	Description
-}
 
-// VersionInfo is the "version" record rpt version emits.
-type VersionInfo struct {
-	Kind          string `json:"kind"`
-	Version       string `json:"version"`        // release tag, module version, or "dev"
-	SchemaVersion int    `json:"schema_version"` // record schemas this rpt writes
-	Format        int    `json:"format"`         // report format this rpt reads
-
-	Extra map[string]jsontext.Value `json:",embed"`
-}

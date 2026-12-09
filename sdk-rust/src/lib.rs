@@ -62,6 +62,6 @@ mod stream;
 
 pub use call::{Call, Error, Output, emit, settings};
 pub use member::set_member;
-pub use plugin::{Description, Plugin, Range, Requires, Schemas, bin, main, role, run};
+pub use plugin::{Description, Plugin, Range, Requires, Schemas, bin, command_source, main, role, run};
 pub use record::*;
 pub use stream::{LineError, MAX_LINE, ReadError, Rec, Records, records};

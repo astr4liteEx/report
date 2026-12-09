@@ -13,6 +13,8 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"charm.land/lipgloss/v2/table"
+
+	"github.com/astr4liteEx/chainkit/record"
 )
 
 // Column is one column of a terminal table: its header and the record's
@@ -51,6 +53,12 @@ func NewOutput(w io.Writer, terminal, jsonFlag bool) *Output {
 func (o *Output) Write(rec any) error {
 	if o.tables {
 		return o.writeRow(rec)
+	}
+	if _, ok := rec.(record.Record); ok {
+		if err := record.Emit(o.w, rec); err != nil {
+			return fmt.Errorf("write record: %w", err)
+		}
+		return nil
 	}
 	if err := json.MarshalWrite(o.w, rec, json.Deterministic(true)); err != nil {
 		return fmt.Errorf("write record: %w", err)

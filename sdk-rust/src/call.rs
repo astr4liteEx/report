@@ -73,10 +73,32 @@ impl From<serde_json::Error> for Error {
 /// Writes `v` as one record: one JSON line. This crate's record types write their kind when
 /// `kind` is empty.
 pub fn emit<W: Write + ?Sized, T: Serialize + ?Sized>(w: &mut W, v: &T) -> Result<(), Error> {
-    let mut line = serde_json::to_vec(v)?;
+    let mut value = serde_json::to_value(v)?;
+    stamp_version(&mut value);
+    let mut line = serde_json::to_vec(&value)?;
     line.push(b'\n');
     w.write_all(&line)?;
     Ok(())
+}
+
+/// Sets the current schema version on newly produced known kinds when the
+/// value carries none, matching the shared Go emitter.
+fn stamp_version(value: &mut serde_json::Value) {
+    let Some(object) = value.as_object_mut() else { return };
+    let Some(kind) = object.get("kind").and_then(|k| k.as_str()).map(str::to_owned) else { return };
+    let version = match kind.as_str() {
+        "problem" | "command" | "version" => 1,
+        "finding" | "page" | "scope" | "config" | "evidence" | "report" | "location" => 3,
+        _ => return,
+    };
+    let unset = match object.get("schema_version") {
+        None => true,
+        Some(serde_json::Value::Number(n)) => n.as_u64() == Some(0),
+        Some(_) => false,
+    };
+    if unset {
+        object.insert("schema_version".into(), serde_json::Value::from(version));
+    }
 }
 
 /// What one rpt command printed and how it exited.

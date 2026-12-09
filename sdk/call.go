@@ -168,24 +168,3 @@ func settings(ctx context.Context, plugin string, v any) error {
 	}
 	return nil
 }
-
-// Emit writes v as one record: one deterministic JSON line. When v is
-// one of this package's record types with Kind unset, Emit sets it.
-func Emit(w io.Writer, v any) error {
-	b, err := json.Marshal(v, json.Deterministic(true))
-	if err != nil {
-		return err
-	}
-	if r, ok := v.(Record); ok {
-		var head struct {
-			Kind string `json:"kind"`
-		}
-		if json.Unmarshal(b, &head) == nil && head.Kind == "" {
-			if b, err = SetMember(b, "kind", r.RecordKind()); err != nil {
-				return err
-			}
-		}
-	}
-	_, err = w.Write(append(b, '\n'))
-	return err
-}

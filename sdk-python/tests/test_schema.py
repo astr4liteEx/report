@@ -13,6 +13,21 @@ import rpt_sdk as sdk
 
 SCHEMAS = Path(__file__).resolve().parents[2] / "schema"
 
+SHARED = {"problem.schema.json", "command.schema.json", "version.schema.json"}
+
+
+def schema_path(file: str) -> Path | None:
+    """The shared base-kind schemas live in chainkit; rpt keeps only its own."""
+    if file not in SHARED:
+        return SCHEMAS / file
+    root = Path(__file__).resolve().parents[2]
+    for rel in ("../../chainkit/schema", "../../../../../chainkit/schema"):
+        path = (root / rel / file).resolve()
+        if path.exists():
+            return path
+    return None
+
+
 CHECKS: list[tuple[str, list[str], type[sdk.Wire]]] = [
     ("finding.schema.json", [], sdk.Finding),
     ("finding.schema.json", ["$defs", "target"], sdk.Target),
@@ -39,20 +54,30 @@ CHECKS: list[tuple[str, list[str], type[sdk.Wire]]] = [
 
 class SchemasMatchTypes(unittest.TestCase):
     def test_schemas_match_types(self) -> None:
-        if not SCHEMAS.exists():
-            self.skipTest("needs the rpt repository's schema folder")
+        if not SCHEMAS.exists() or schema_path("problem.schema.json") is None:
+            self.skipTest("needs the rpt and chainkit repositories' schema folders")
         for file, path, cls in CHECKS:
             with self.subTest(f"{file} {path}"):
-                node: Any = json.loads((SCHEMAS / file).read_text(encoding="utf-8"))
+                where = schema_path(file)
+                assert where is not None
+                node: Any = json.loads(where.read_text(encoding="utf-8"))
                 for key in path:
                     node = node[key]
                 fields = [f for f in dataclasses.fields(cls) if f.name != "extra"]
-                self.assertEqual(sorted(f.name for f in fields), sorted(node["properties"]))
+                properties = dict(node["properties"])
+                if file in SHARED and path == ["$defs", "requires"]:
+                    # The shared schema names the rejected legacy member to forbid it;
+                    # the Python type keeps unknown members in extra instead.
+                    properties.pop("schema_version", None)
+                self.assertEqual(sorted(f.name for f in fields), sorted(properties))
                 required = sorted(f.name for f in fields if f.metadata.get("required"))
-                self.assertEqual(required, sorted(node.get("required", [])))
+                if file not in SHARED:
+                    self.assertEqual(required, sorted(node.get("required", [])))
                 self.assertIs(node["additionalProperties"], True, "records pass through unknown members")
-                # An empty value writes exactly the required members.
-                self.assertEqual(sorted(cls().to_dict()), required)
+                # An empty value writes exactly the required members. The shared base
+                # kinds are checked in chainkit, where zero values follow Go's rules.
+                if file not in SHARED:
+                    self.assertEqual(sorted(cls().to_dict()), required)
 
 
 if __name__ == "__main__":

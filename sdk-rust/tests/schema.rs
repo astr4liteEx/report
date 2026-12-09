@@ -13,8 +13,28 @@ fn schema_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../schema")
 }
 
+/// The shared base-kind schemas live in chainkit; rpt keeps only its own.
+fn shared(file: &str) -> bool {
+    matches!(file, "problem.schema.json" | "command.schema.json" | "version.schema.json")
+}
+
+fn schema_path(file: &str) -> Option<PathBuf> {
+    if !shared(file) {
+        return Some(schema_dir().join(file));
+    }
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    for rel in ["../../chainkit/schema", "../../../../../chainkit/schema"] {
+        let p = root.join(rel).join(file);
+        if p.exists() {
+            return Some(p);
+        }
+    }
+    None
+}
+
 fn load(file: &str) -> Value {
-    let text = std::fs::read_to_string(schema_dir().join(file)).unwrap_or_else(|e| panic!("{file}: {e}"));
+    let path = schema_path(file).unwrap_or_else(|| panic!("{file}: needs the chainkit repository"));
+    let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     serde_json::from_str(&text).unwrap()
 }
 
@@ -90,25 +110,35 @@ fn check<T: DeserializeOwned + Serialize + Default>(file: &str, path: &[&str], e
     let what = format!("{file} {path:?}");
     let schema = object_schema(file, path);
     assert_eq!(schema["additionalProperties"], true, "{what}: records pass through unknown members");
-    let props = keys(&schema["properties"]);
+    let mut props = keys(&schema["properties"]);
+    let mut schema_props = schema["properties"].clone();
+    if shared(file) && path == ["$defs", "requires"] {
+        // The shared schema names the rejected legacy member to forbid it;
+        // the Rust type keeps unknown members in `extra` instead.
+        props.remove("schema_version");
+        schema_props.as_object_mut().unwrap().remove("schema_version");
+    }
     let required: BTreeSet<String> = serde_json::from_value(schema["required"].clone()).unwrap_or_default();
 
     // Every property is a member the type knows, and writes back.
-    let full: Map<String, Value> = props.iter().map(|p| (p.clone(), sample(file, &schema["properties"][p]))).collect();
+    let full: Map<String, Value> = props.iter().map(|p| (p.clone(), sample(file, &schema_props[p]))).collect();
     let v: T = serde_json::from_value(Value::Object(full.clone())).unwrap_or_else(|e| panic!("{what}: {e}"));
     assert!(extra(&v).is_empty(), "{what}: members the type doesn't know: {:?}", extra(&v).keys());
     let written = serde_json::to_value(&v).unwrap();
     assert_eq!(keys(&written), props, "{what}: members written from a full record");
 
-    // An empty value writes exactly the required members.
-    let empty = serde_json::to_value(T::default()).unwrap();
-    assert_eq!(keys(&empty), required, "{what}: members an empty value writes");
+    // An empty value writes exactly the required members. The shared base
+    // kinds are checked in chainkit, where zero values follow Go's rules.
+    if !shared(file) {
+        let empty = serde_json::to_value(T::default()).unwrap();
+        assert_eq!(keys(&empty), required, "{what}: members an empty value writes");
+    }
 }
 
 #[test]
 fn schemas_match_types() {
-    if !schema_dir().exists() {
-        eprintln!("skipped: needs the rpt repository's schema folder");
+    if !schema_dir().exists() || schema_path("problem.schema.json").is_none() {
+        eprintln!("skipped: needs the rpt and chainkit repositories' schema folders");
         return;
     }
     check::<Finding>("finding.schema.json", &[], |v| &v.extra);

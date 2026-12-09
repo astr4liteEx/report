@@ -31,11 +31,30 @@ def emit(stream: IO[bytes] | IO[str], record: Wire | dict[str, Any]) -> None:
     """Writes ``record`` as one record: one JSON line. This package's record types write their
     kind when ``kind`` is empty. ``stream`` may be binary or text."""
     data = record.to_dict() if isinstance(record, Wire) else record
+    _stamp_version(data)
     line = json.dumps(data, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\n"
     if isinstance(stream, io.TextIOBase):
         stream.write(line)
     else:
         stream.write(line.encode())  # type: ignore[arg-type]
+
+
+_OWN_KINDS = {"finding", "page", "scope", "config", "evidence", "report", "location"}
+_SHARED_KINDS = {"problem", "command", "version"}
+
+
+def _stamp_version(data: dict[str, Any]) -> None:
+    """Sets the current schema version on newly produced known kinds when the value
+    carries none, matching the shared Go emitter."""
+    kind = data.get("kind")
+    if kind in _SHARED_KINDS:
+        version = 1
+    elif kind in _OWN_KINDS:
+        version = 3
+    else:
+        return
+    if data.get("schema_version") in (None, 0):
+        data["schema_version"] = version
 
 
 @dataclass

@@ -44,7 +44,7 @@ trap 'rm -rf "$tmp"' EXIT
 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=smoke" -o "$tmp/rpt" ./cmd/rpt
 
 got=$("$tmp/rpt" version --json)
-want='{"kind":"version","version":"smoke","schema_version":3,"format":2}'
+want='{"kind":"version","version":"smoke","schema_versions":{"command":1,"config":3,"evidence":3,"finding":3,"location":3,"page":3,"problem":1,"report":3,"scope":3,"version":1},"format":2,"schema_version":1}'
 if [ "$got" != "$want" ]; then
 	echo "rpt version --json: got $got, want $want" >&2
 	exit 1
@@ -54,7 +54,7 @@ fi
 code=0
 got=$("$tmp/rpt" validate --report testdata/fixture) || code=$?
 got=$(printf '%s\n' "$got" | sed 's/,"rev":"[0-9a-f]*"//') # the file's rev changes with its bytes
-want='{"kind":"problem","path":"findings/tls-weak.md","line":5,"rule":"scopeIDsExist","level":"error","message":"S-99 is not in scope.csv","command":"validate"}'
+want='{"kind":"problem","path":"findings/tls-weak.md","line":5,"rule":"scopeIDsExist","level":"error","message":"S-99 is not in scope.csv","command":"validate","schema_version":1}'
 if [ "$code" != 1 ] || [ "$got" != "$want" ]; then
 	echo "rpt validate on the fixture: exit $code, output $got; want exit 1 and only the planted S-99 problem" >&2
 	exit 1

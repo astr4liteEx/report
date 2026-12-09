@@ -49,27 +49,14 @@ class LineError(Error):
         return hash((self.line, self.reason))
 
 
-class Stopped(Error):
-    """Raised by :func:`records` with ``stop_at_error=True`` at the first error-level problem
-    record, :attr:`rec`. Nothing comes after it: pass it on, write nothing of your own, and
-    exit 1."""
-
-    def __init__(self, rec: Rec) -> None:
-        super().__init__(f"line {rec.line}: stopped at an error-level problem")
-        self.rec = rec
-
-
-def records(stream: IO[bytes], *, stop_at_error: bool = False) -> Iterator[Rec | LineError]:
+def records(stream: IO[bytes]) -> Iterator[Rec | LineError]:
     """Reads a JSON Lines stream, such as ``sys.stdin.buffer``.
 
     It yields each record as a :class:`Rec` with its original bytes, so filters can pass
     through records they don't own byte for byte. Blank lines are skipped; lines may end in
     ``\\n`` or ``\\r\\n``, and the last line needs no newline. A line that isn't a record
-    yields a :class:`LineError` and reading continues.
-
-    With ``stop_at_error``, it raises :class:`Stopped` at the first error-level problem
-    record. A writer or renderer reads this way, since it must not act on a stream an earlier
-    stage found broken. Filters and checkers read on and pass problems through.
+    yields a :class:`LineError` and reading continues. A sink or renderer must consume
+    the whole stream and pass every problem on before deciding whether to act.
     """
     n = 0
     while True:
@@ -105,10 +92,7 @@ def records(stream: IO[bytes], *, stop_at_error: bool = False) -> Iterator[Rec |
             yield LineError(n, "not a record: not a JSON object")
             continue
         kind = data.get("kind")
-        rec = Rec(kind if isinstance(kind, str) else "", line, n)
-        if stop_at_error and rec.kind == "problem" and data.get("level") == "error":
-            raise Stopped(rec)
-        yield rec
+        yield Rec(kind if isinstance(kind, str) else "", line, n)
 
 
 def _no_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:

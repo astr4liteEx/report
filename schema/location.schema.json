@@ -8,6 +8,11 @@
     "kind": {
       "const": "location"
     },
+    "schema_version": {
+      "type": "integer",
+      "const": 3,
+      "description": "Version of this kind; absent means 3."
+    },
     "path": {
       "type": "string",
       "description": "Absolute path of the report root."
@@ -24,6 +29,7 @@
   },
   "required": [
     "kind",
+    "schema_version",
     "path"
   ],
   "additionalProperties": true

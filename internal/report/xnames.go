@@ -7,9 +7,18 @@ import (
 
 // The versions this rpt reads and writes.
 const (
-	SchemaVersion = 3 // the record schemas
+	SchemaVersion = 3 // the report kind's own schema version
 	FormatVersion = 2 // the report format
 )
+
+// SchemaVersions maps each kind this rpt's built-ins may newly produce to
+// its current schema version. The shared base kinds are version 1; rpt's
+// own kinds are version 3. Forwarded records and extension output are not
+// advertised.
+var SchemaVersions = map[string]int{
+	"command": 1, "config": 3, "evidence": 3, "finding": 3, "location": 3,
+	"page": 3, "problem": 1, "report": 3, "scope": 3, "version": 1,
+}
 
 // An XName is one use of a plugin's name: an x- frontmatter key, scope
 // column, config section or record kind, with its value and place.

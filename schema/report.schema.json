@@ -10,7 +10,8 @@
     },
     "schema_version": {
       "type": "integer",
-      "minimum": 1
+      "const": 3,
+      "description": "Version of the report kind."
     },
     "severities": {
       "type": "array",

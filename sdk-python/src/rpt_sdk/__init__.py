@@ -31,9 +31,13 @@ from ._records import (
     LOW,
     MEDIUM,
     ROLE_CHECKER,
+    ROLE_CONVERTER,
     ROLE_FILTER,
     ROLE_RENDERER,
-    ROLE_WRITER,
+    ROLE_SINK,
+    ROLE_SOURCE,
+    SOURCE_BUILTIN,
+    SOURCE_EXTENSION,
     SOURCE_BODY,
     SOURCE_FRONTMATTER,
     WARNING,
@@ -59,7 +63,7 @@ from ._records import (
     Version,
     Wire,
 )
-from ._stream import MAX_LINE, Error, LineError, Rec, Stopped, records
+from ._stream import MAX_LINE, Error, LineError, Rec, records
 
 __version__ = "0.2.1"
 
@@ -82,9 +86,13 @@ __all__ = [
     "MAX_LINE",
     "MEDIUM",
     "ROLE_CHECKER",
+    "ROLE_CONVERTER",
     "ROLE_FILTER",
     "ROLE_RENDERER",
-    "ROLE_WRITER",
+    "ROLE_SINK",
+    "ROLE_SOURCE",
+    "SOURCE_BUILTIN",
+    "SOURCE_EXTENSION",
     "SOURCE_BODY",
     "SOURCE_FRONTMATTER",
     "WARNING",
@@ -113,7 +121,6 @@ __all__ = [
     "Section",
     "SectionLines",
     "SettingsError",
-    "Stopped",
     "Target",
     "Version",
     "Wire",

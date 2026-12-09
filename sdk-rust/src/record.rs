@@ -63,6 +63,12 @@ fn write_kind<T: Record, S: Serializer>(k: &str, s: S) -> Result<S::Ok, S::Error
 fn is_zero_u32(n: &u32) -> bool {
     *n == 0
 }
+fn one() -> u32 {
+    1
+}
+fn three() -> u32 {
+    3
+}
 fn is_zero_i64(n: &i64) -> bool {
     *n == 0
 }
@@ -78,6 +84,9 @@ fn is_false(b: &bool) -> bool {
 pub struct Finding {
     #[serde(serialize_with = "write_kind::<Finding, _>")]
     pub kind: String,
+    /// Version of this kind; absent means 3.
+    #[serde(default = "three")]
+    pub schema_version: u32,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub id: String,
     pub title: String,
@@ -143,6 +152,9 @@ pub struct Target {
 pub struct Page {
     #[serde(serialize_with = "write_kind::<Page, _>")]
     pub kind: String,
+    /// Version of this kind; absent means 3.
+    #[serde(default = "three")]
+    pub schema_version: u32,
     pub id: String,
     pub title: String,
     /// Relative to the report root.
@@ -221,6 +233,9 @@ pub struct Position {
 pub struct Config {
     #[serde(serialize_with = "write_kind::<Config, _>")]
     pub kind: String,
+    /// Version of this kind; absent means 3.
+    #[serde(default = "three")]
+    pub schema_version: u32,
     #[serde(skip_serializing_if = "is_zero_u32")]
     pub format: u32,
     /// Most severe first.
@@ -292,6 +307,9 @@ pub struct Asset {
 pub struct Evidence {
     #[serde(serialize_with = "write_kind::<Evidence, _>")]
     pub kind: String,
+    /// Version of this kind; absent means 3.
+    #[serde(default = "three")]
+    pub schema_version: u32,
     /// The owner, when a finding.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub finding: String,
@@ -323,6 +341,9 @@ impl Record for Evidence {
 pub struct ScopeRow {
     #[serde(serialize_with = "write_kind::<ScopeRow, _>")]
     pub kind: String,
+    /// Version of this kind; absent means 3.
+    #[serde(default = "three")]
+    pub schema_version: u32,
     pub id: String,
     pub host: String,
     /// Zero: every port.
@@ -351,6 +372,9 @@ impl Record for ScopeRow {
 pub struct Problem {
     #[serde(serialize_with = "write_kind::<Problem, _>")]
     pub kind: String,
+    /// Version of the problem kind itself; absent means 1.
+    #[serde(default = "one")]
+    pub schema_version: u32,
     /// Relative to the report root; `-` for stdin.
     pub path: String,
     /// 1-based; zero when the problem has no line.
@@ -397,6 +421,7 @@ impl Problem {
 pub struct Report {
     #[serde(serialize_with = "write_kind::<Report, _>")]
     pub kind: String,
+    #[serde(default = "three")]
     pub schema_version: u32,
     /// Most severe first.
     pub severities: Vec<String>,
@@ -437,6 +462,9 @@ pub struct Section {
 pub struct Location {
     #[serde(serialize_with = "write_kind::<Location, _>")]
     pub kind: String,
+    /// Version of this kind; absent means 3.
+    #[serde(default = "three")]
+    pub schema_version: u32,
     /// Absolute.
     pub path: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -459,8 +487,11 @@ impl Record for Location {
 pub struct Command {
     #[serde(serialize_with = "write_kind::<Command, _>")]
     pub kind: String,
+    /// Version of the command kind itself; absent means 1.
+    #[serde(default = "one")]
+    pub schema_version: u32,
     pub name: String,
-    /// `builtin` or `plugin`.
+    /// `builtin` or `extension`.
     pub source: String,
     /// A plugin's absolute path.
     #[serde(skip_serializing_if = "String::is_empty")]
@@ -480,7 +511,8 @@ impl Record for Command {
     const KIND: &'static str = kind::COMMAND;
 }
 
-/// The `version` record `rpt version` emits.
+/// The `version` record a tool emits: its own version and the current version of each
+/// record kind its built-ins may newly produce.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Version {
@@ -488,9 +520,13 @@ pub struct Version {
     pub kind: String,
     /// Release tag, module version, or `dev`.
     pub version: String,
-    /// Record schemas this rpt writes.
+    /// Version of the version kind itself; absent means 1.
+    #[serde(default = "one")]
     pub schema_version: u32,
-    /// Report format this rpt reads.
+    /// Kind name to its current output version. Includes `version: 1`.
+    pub schema_versions: BTreeMap<String, u32>,
+    /// Report format this tool reads, when it is rpt.
+    #[serde(skip_serializing_if = "is_zero_u32")]
     pub format: u32,
     #[serde(flatten)]
     pub extra: Map<String, Value>,

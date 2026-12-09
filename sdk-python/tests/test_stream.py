@@ -60,13 +60,22 @@ class Typed(unittest.TestCase):
     def test_emit_to_text_and_kind_filled(self) -> None:
         out = io.StringIO()
         sdk.emit(out, sdk.Problem(path=".", rule="r", level=sdk.WARNING, message="m"))
-        self.assertEqual(out.getvalue(), '{"kind":"problem","path":".","rule":"r","level":"warning","message":"m"}\n')
+        self.assertEqual(
+            out.getvalue(),
+            '{"kind":"problem","schema_version":1,"path":".","rule":"r","level":"warning","message":"m"}\n',
+        )
 
     def test_range(self) -> None:
         got = [str(sdk.Range(min=a, max=b)) for a, b in [(0, 0), (2, 0), (0, 1), (2, 2), (2, 3)]]
         self.assertEqual(got, ["any", "2 or later", "up to 1", "2", "2 to 3"])
-        self.assertTrue(sdk.Requires().fits(3, 2))
-        self.assertFalse(sdk.Requires(format=sdk.Range(min=1, max=1)).fits(3, 2))
+        v = sdk.Version(version="x", schema_versions={"finding": 3}, format=2)
+        self.assertTrue(sdk.Requires().fits(v))
+        self.assertFalse(sdk.Requires(format=sdk.Range(min=1, max=1)).fits(v))
+        self.assertFalse(
+            sdk.Requires(schema_versions={"finding": sdk.Range(min=3, max=3)}).fits(
+                sdk.Version(version="x", schema_versions={"finding": 2}, format=2)
+            )
+        )
 
 
 def load_tests(loader: unittest.TestLoader, tests: unittest.TestSuite, pattern: str | None) -> unittest.TestSuite:

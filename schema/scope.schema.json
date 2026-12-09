@@ -8,6 +8,11 @@
     "kind": {
       "const": "scope"
     },
+    "schema_version": {
+      "type": "integer",
+      "const": 3,
+      "description": "Version of this kind; absent means 3."
+    },
     "id": {
       "type": "string"
     },
@@ -38,6 +43,7 @@
   },
   "required": [
     "kind",
+    "schema_version",
     "id",
     "host"
   ],

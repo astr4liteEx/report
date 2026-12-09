@@ -92,7 +92,9 @@ fn tag_plugin() -> Plugin {
             output: "records".into(),
             roles: vec![role::FILTER.into()],
             requires: Some(Requires {
-                schema_version: Some(Range { min: 2, ..Default::default() }),
+                schema_versions: [("finding".to_string(), Range { min: 3, max: 3, ..Default::default() })]
+                    .into_iter()
+                    .collect(),
                 ..Default::default()
             }),
             schemas: Some(schemas),
@@ -106,23 +108,27 @@ fn tag_plugin() -> Plugin {
                     return 1;
                 }
             };
-            for item in records(stdin).stop_at_error() {
+            let mut upstream_error = false;
+            for item in records(stdin) {
                 let rec = match item {
                     Ok(rec) => rec,
-                    Err(ReadError::Stopped(rec)) => {
-                        let _ = writeln!(stdout, "{}", rec.raw); // pass it on; write nothing of our own
-                        return 1;
-                    }
                     Err(e) => {
                         let _ = writeln!(stderr, "rpt-tag: {e}");
                         return 1;
                     }
                 };
+                if rec.kind == kind::PROBLEM {
+                    let p: Problem = serde_json::from_str(&rec.raw).unwrap_or_default();
+                    upstream_error |= p.is_error();
+                }
                 let mut line = rec.raw;
                 if rec.kind == kind::FINDING {
                     line = set_member(&line, "x-tag-label", &settings.label).unwrap();
                 }
                 let _ = writeln!(stdout, "{line}");
+            }
+            if upstream_error {
+                return 1;
             }
             let out = match Call::new(["scope", "get"]).timeout(Duration::from_secs(30)).run() {
                 Ok(out) if out.code == 0 => out,
@@ -165,16 +171,17 @@ fn example_plugin() {
     assert!(set.status.success(), "{set:?}");
     let (code, out, err) = run_tag("{\"kind\":\"finding\",\"id\":\"F-001\"}\n{\"kind\":\"note\"}\n");
     let want = "{\"kind\":\"finding\",\"id\":\"F-001\",\"x-tag-label\":\"verified\"}\n{\"kind\":\"note\"}\n\
-                {\"kind\":\"problem\",\"path\":\".\",\"rule\":\"tag\",\"level\":\"warning\",\"message\":\"3 scope rows\"}\n";
+                {\"kind\":\"problem\",\"level\":\"warning\",\"message\":\"3 scope rows\",\"path\":\".\",\"rule\":\"tag\",\"schema_version\":1}\n";
     assert_eq!((code, out.as_str()), (0, want), "stderr {err}");
 }
 
 #[test]
-fn example_plugin_stops_at_an_error() {
+fn example_plugin_passes_an_upstream_error_through() {
     let Some(_report) = report("stops") else { return };
     let first = "{\"kind\":\"problem\",\"path\":\"x\",\"rule\":\"r\",\"level\":\"error\",\"message\":\"m\"}\n";
     let (code, out, _) = run_tag(&format!("{first}{{\"kind\":\"finding\",\"id\":\"F-001\"}}\n"));
-    assert_eq!((code, out.as_str()), (1, first));
+    let want = format!("{first}{{\"kind\":\"finding\",\"id\":\"F-001\",\"x-tag-label\":\"triaged\"}}\n");
+    assert_eq!((code, out.as_str()), (1, want.as_str()));
 }
 
 #[test]
@@ -219,9 +226,18 @@ fn range_display() {
     let r = |min, max| Range { min, max, ..Default::default() };
     let got: Vec<String> = [r(0, 0), r(2, 0), r(0, 1), r(2, 2), r(2, 3)].iter().map(ToString::to_string).collect();
     assert_eq!(got, ["any", "2 or later", "up to 1", "2", "2 to 3"]);
-    assert!(Requires::default().fits(3, 2));
+    let v = |findings, format| Version {
+        schema_versions: [("finding".to_string(), findings)].into_iter().collect(),
+        format,
+        ..Default::default()
+    };
+    assert!(Requires::default().fits(&v(3, 2)));
     let req = Requires { format: Some(r(1, 1)), ..Default::default() };
-    assert!(!req.fits(3, 2));
+    assert!(!req.fits(&v(3, 2)));
+    assert!(
+        !Requires { schema_versions: [("finding".to_string(), r(3, 3))].into_iter().collect(), ..Default::default() }
+            .fits(&v(2, 2))
+    );
 }
 
 /// A shell script standing in for rpt, at a path of its own.

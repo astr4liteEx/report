@@ -9,7 +9,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 )
 
@@ -83,10 +82,11 @@ func executable(p string) bool {
 }
 
 // Env is environ with what plugins may read set: RPT_BIN (self, so a
-// plugin calls back into the same rpt), RPT_SCHEMA_VERSION and, when
-// reportDir isn't empty, RPT_REPORT_DIR.
-func Env(environ []string, reportDir, self string, schemaVersion int) []string {
-	set := map[string]string{"RPT_SCHEMA_VERSION": strconv.Itoa(schemaVersion), "RPT_BIN": self}
+// plugin calls back into the same rpt) and, when reportDir isn't empty,
+// RPT_REPORT_DIR. Versions are advertised by `rpt version --json`, not a
+// legacy tool-wide environment variable.
+func Env(environ []string, reportDir, self string) []string {
+	set := map[string]string{"RPT_BIN": self}
 	if reportDir != "" {
 		if abs, err := filepath.Abs(reportDir); err == nil {
 			set["RPT_REPORT_DIR"] = abs
@@ -99,7 +99,7 @@ func Env(environ []string, reportDir, self string, schemaVersion int) []string {
 			out = append(out, kv)
 		}
 	}
-	for _, k := range []string{"RPT_BIN", "RPT_REPORT_DIR", "RPT_SCHEMA_VERSION"} {
+	for _, k := range []string{"RPT_BIN", "RPT_REPORT_DIR"} {
 		if v := set[k]; v != "" {
 			out = append(out, k+"="+v)
 		}

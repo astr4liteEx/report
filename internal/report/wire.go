@@ -53,7 +53,7 @@ func (m *Model) keyPositions(d *doc.Doc) map[string]sdk.Position {
 
 // FindingRecord is a finding as a record.
 func (m *Model) FindingRecord(d *Doc, o RecordOpts) sdk.Finding {
-	f := sdk.Finding{
+	f := sdk.Finding{SchemaVersion: sdk.SchemaVersionFinding,
 		Kind: "finding", ID: d.ID, Title: d.Title, Severity: sdk.Severity(d.Severity),
 		Path: d.Path, Rev: d.Rev, Evidence: d.Evidence, Extra: extra(d.Extra),
 		Targets: []sdk.Target{},
@@ -86,7 +86,7 @@ func (m *Model) FindingRecord(d *Doc, o RecordOpts) sdk.Finding {
 
 // PageRecord is a page as a record.
 func (m *Model) PageRecord(d *Doc, o RecordOpts) sdk.Page {
-	p := sdk.Page{
+	p := sdk.Page{SchemaVersion: sdk.SchemaVersionPage,
 		Kind: "page", ID: d.ID, Title: d.Title, Path: d.Path, Rev: d.Rev,
 		Body: strings.Trim(d.Body(), "\n"), Evidence: d.Evidence, Extra: extra(d.Extra),
 	}
@@ -121,7 +121,7 @@ func (m *Model) Assets(d *Doc) []sdk.Asset {
 
 // EvidenceRecord is one reference as an evidence record.
 func (m *Model) EvidenceRecord(r Ref) sdk.Evidence {
-	e := sdk.Evidence{Kind: "evidence", Ref: r.Ref, Source: r.Source, Line: r.Line, Rev: r.Doc.Rev}
+	e := sdk.Evidence{SchemaVersion: sdk.SchemaVersionEvidence, Kind: "evidence", Ref: r.Ref, Source: r.Source, Line: r.Line, Rev: r.Doc.Rev}
 	if r.Doc.Kind == PageKind {
 		e.Page = r.Doc.ID
 	} else {
@@ -148,12 +148,12 @@ func (m *Model) EvidenceRecord(r Ref) sdk.Evidence {
 
 // OrphanRecord is an orphaned evidence file as a record.
 func (m *Model) OrphanRecord(rel string) sdk.Evidence {
-	return sdk.Evidence{Kind: "evidence", Path: rel, File: m.abs(rel), Exists: true, MediaType: m.MediaType(rel)}
+	return sdk.Evidence{SchemaVersion: sdk.SchemaVersionEvidence, Kind: "evidence", Path: rel, File: m.abs(rel), Exists: true, MediaType: m.MediaType(rel)}
 }
 
 // ScopeRecord is a scope row as a record.
 func (m *Model) ScopeRecord(r *Row, lines bool) sdk.ScopeRow {
-	s := sdk.ScopeRow{Kind: "scope", ID: r.ID, Host: r.Host, Port: r.Port, Protocol: r.Protocol, Rev: r.Rev}
+	s := sdk.ScopeRow{SchemaVersion: sdk.SchemaVersionScope, Kind: "scope", ID: r.ID, Host: r.Host, Port: r.Port, Protocol: r.Protocol, Rev: r.Rev}
 	for _, col := range m.Scope.Header {
 		if v, ok := r.Extra[col]; ok {
 			if s.Extra == nil {
@@ -173,9 +173,9 @@ func (m *Model) ScopeRecord(r *Row, lines bool) sdk.ScopeRow {
 func (m *Model) ConfigRecord(lines bool) sdk.Config {
 	c := m.Config
 	if c.Err != nil {
-		return sdk.Config{Kind: "config"}
+		return sdk.Config{SchemaVersion: sdk.SchemaVersionConfig, Kind: "config"}
 	}
-	r := sdk.Config{
+	r := sdk.Config{SchemaVersion: sdk.SchemaVersionConfig,
 		Kind: "config", Format: c.Format, Sections: c.Headings,
 		RequiredSections: c.RequiredSections, Pages: c.Pages, RequiredPages: c.RequiredPages,
 		Rev: m.RevOf(ConfigFile),

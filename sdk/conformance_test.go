@@ -45,24 +45,17 @@ type confYield struct {
 
 func TestConformanceStream(t *testing.T) {
 	var cases []struct {
-		Name        string      `json:"name"`
-		Input       string      `json:"input"`
-		StopAtError bool        `json:"stop_at_error"`
-		Want        []confYield `json:"want"`
+		Name  string      `json:"name"`
+		Input string      `json:"input"`
+		Want  []confYield `json:"want"`
 	}
 	loadCases(t, "stream.json", &cases)
 	for _, c := range cases {
 		t.Run(c.Name, func(t *testing.T) {
-			var opts []RecordsOption
-			if c.StopAtError {
-				opts = append(opts, StopAtError())
-			}
 			got := []confYield{}
-			for rec, err := range Records(strings.NewReader(c.Input), opts...) {
+			for rec, err := range Records(strings.NewReader(c.Input)) {
 				r := confRec{Kind: rec.Kind, Raw: string(rec.Raw), Line: rec.Line}
 				switch le, ok := errors.AsType[*LineError](err); {
-				case errors.Is(err, ErrStopped):
-					got = append(got, confYield{Stopped: &r})
 				case ok:
 					got = append(got, confYield{ErrorLine: le.Line})
 				case err != nil:

@@ -8,6 +8,8 @@ import (
 	"os"
 	"strconv"
 	"strings"
+
+	"github.com/astr4liteEx/chainkit/record"
 )
 
 // Description is what a plugin prints for --describe: one JSON object on
@@ -26,18 +28,39 @@ type Description struct {
 	Output string `json:"output,omitzero"`
 
 	// Roles names what the plugin is, so a tool on top of rpt can find,
-	// say, every checker: RoleChecker, RoleFilter, RoleWriter,
-	// RoleRenderer. A plugin can hold several; empty is "not said".
+	// say, every checker: RoleSource, RoleFilter, RoleConverter,
+	// RoleChecker, RoleSink or RoleRenderer. A plugin can hold several;
+	// empty is "not said".
 	Roles []string `json:"roles,omitzero"`
 
+	// Reads and Emits name the record kinds the plugin depends on and
+	// produces, for a tool that composes pipelines. Optional.
+	Reads []string `json:"reads,omitzero"`
+	Emits []string `json:"emits,omitzero"`
+
 	// Schemas are JSON Schemas (draft 2020-12) for the x- names the plugin
-	// owns, which rpt validate checks. Requires says which rpt the plugin
-	// works with.
+	// owns, which rpt validate checks. Requires says which host output the
+	// plugin works with.
 	Schemas  *Schemas  `json:"schemas,omitzero"`
 	Requires *Requires `json:"requires,omitzero"`
 
 	// Extra holds any unknown members.
 	Extra map[string]jsontext.Value `json:",embed"`
+}
+
+// RecordDescription converts the --describe answer to the shared command
+// record's description, keeping unknown members and the schemas and
+// requirements as their original JSON.
+func (d Description) RecordDescription() (record.Description, error) {
+	var rd record.Description
+	b, err := json.Marshal(d, json.Deterministic(true))
+	if err != nil {
+		return rd, err
+	}
+	if err := json.Unmarshal(b, &rd); err != nil {
+		return rd, err
+	}
+	return rd, nil
 }
 
 // Schemas are the JSON Schemas a plugin declares for what it owns, by
@@ -61,11 +84,13 @@ type Schemas struct {
 	Extra map[string]jsontext.Value `json:",embed"`
 }
 
-// Requires gives the rpt versions a plugin works with, each as a range.
-// A range left out fits any version.
+// Requires gives the host record kinds a plugin depends on, each as a
+// range, and the report format for rpt. A kind left out is unconstrained;
+// a range with both bounds open is "any version". An unknown requirement
+// member makes compatibility unknown.
 type Requires struct {
-	SchemaVersion *Range `json:"schema_version,omitzero"` // record schemas, VersionInfo.SchemaVersion
-	Format        *Range `json:"format,omitzero"`         // report format, VersionInfo.Format
+	SchemaVersions map[string]Range `json:"schema_versions,omitzero"`
+	Format         *Range           `json:"format,omitzero"`
 
 	// Extra holds any unknown members.
 	Extra map[string]jsontext.Value `json:",embed"`
@@ -102,26 +127,55 @@ func (r *Range) String() string {
 	return strconv.Itoa(r.Min) + " to " + strconv.Itoa(r.Max)
 }
 
-// Fits reports whether a plugin requiring r works with an rpt writing
-// schemaVersion and reading format.
-func (r *Requires) Fits(schemaVersion, format int) bool {
-	return r == nil || r.SchemaVersion.Has(schemaVersion) && r.Format.Has(format)
+// Fits reports whether a plugin requiring r works with an rpt advertising
+// v. A missing advertised kind, an empty advertisement, or an unknown
+// requirement member means compatibility is unknown, not version 1.
+func (r *Requires) Fits(v VersionInfo) bool {
+	if r == nil {
+		return true
+	}
+	if len(r.Extra) > 0 {
+		return false
+	}
+	for kind, want := range r.SchemaVersions {
+		if len(want.Extra) > 0 {
+			return false
+		}
+		got, ok := v.SchemaVersions[kind]
+		if !ok || !want.Has(got) {
+			return false
+		}
+	}
+	if r.Format != nil && (len(r.Format.Extra) > 0 || v.Format == 0 || !r.Format.Has(v.Format)) {
+		return false
+	}
+	return true
 }
 
 // The roles a plugin can declare in Description.Roles. Each is a promise
 // the protocol's --describe section spells out.
 const (
+	// RoleSource produces records from some other input.
+	RoleSource = "source"
+	// RoleFilter reads records on stdin and writes records on stdout.
+	RoleFilter = "filter"
+	// RoleConverter reads records and writes records of another kind.
+	RoleConverter = "converter"
 	// RoleChecker emits problem records about the report, exits 1 only
 	// when one is an error, and never changes the report.
 	RoleChecker = "checker"
-	// RoleFilter reads records on stdin and writes records on stdout.
-	RoleFilter = "filter"
-	// RoleWriter changes the report, only through $RPT_BIN write commands.
-	RoleWriter = "writer"
+	// RoleSink changes the report, only through $RPT_BIN write commands.
+	RoleSink = "sink"
 	// RoleRenderer reads a report record and writes a document to a place
 	// it's given (a file or folder flag); it never changes the report and
 	// writes no records to stdout.
 	RoleRenderer = "renderer"
+)
+
+// The two sources a command record names.
+const (
+	SourceBuiltin   = "builtin"
+	SourceExtension = "extension"
 )
 
 // Plugin is a plugin program: its description and the function that does

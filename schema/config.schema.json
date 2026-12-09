@@ -8,6 +8,11 @@
     "kind": {
       "const": "config"
     },
+    "schema_version": {
+      "type": "integer",
+      "const": 3,
+      "description": "Version of this kind; absent means 3."
+    },
     "format": {
       "type": "integer",
       "description": "The report format version."
@@ -66,7 +71,8 @@
     }
   },
   "required": [
-    "kind"
+    "kind",
+    "schema_version"
   ],
   "patternProperties": {
     "^x-": {

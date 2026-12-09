@@ -122,7 +122,7 @@ func Locate(dir string) (sdk.Location, []Problem) {
 	if err != nil {
 		abs = dir
 	}
-	loc := sdk.Location{Kind: "location", Path: abs}
+	loc := sdk.Location{SchemaVersion: sdk.SchemaVersionLocation, Kind: "location", Path: abs}
 	m, err := Load(abs)
 	if err != nil {
 		return loc, []Problem{{Path: abs, Rule: "readable", Level: Error, Message: err.Error()}}

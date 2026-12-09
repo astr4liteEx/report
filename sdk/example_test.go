@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"io"
@@ -58,7 +59,7 @@ var tagPlugin = sdk.Plugin{
 		Input:    "records",
 		Output:   "records",
 		Roles:    []string{sdk.RoleFilter},
-		Requires: &sdk.Requires{SchemaVersion: &sdk.Range{Min: 2}},
+		Requires: &sdk.Requires{SchemaVersions: map[string]sdk.Range{"finding": {Min: 3, Max: 3}}},
 		Schemas:  &sdk.Schemas{Finding: map[string]jsontext.Value{"x-tag-label": jsontext.Value(`{"type":"string"}`)}},
 	},
 	Complete: func(args []string, word string) []string {
@@ -73,11 +74,8 @@ var tagPlugin = sdk.Plugin{
 			fmt.Fprintln(stderr, "rpt-tag:", err)
 			return 1
 		}
-		for rec, err := range sdk.Records(stdin, sdk.StopAtError()) {
-			if errors.Is(err, sdk.ErrStopped) {
-				stdout.Write(append(rec.Raw, '\n')) // pass it on; write nothing of our own
-				return 1
-			}
+		upstreamError := false
+		for rec, err := range sdk.Records(stdin) {
 			if err != nil {
 				fmt.Fprintln(stderr, "rpt-tag:", err)
 				return 1
@@ -90,6 +88,15 @@ var tagPlugin = sdk.Plugin{
 				}
 			}
 			stdout.Write(append(raw, '\n'))
+			if rec.Kind == "problem" {
+				var p struct {
+					Level sdk.Level `json:"level"`
+				}
+				upstreamError = upstreamError || json.Unmarshal(rec.Raw, &p) == nil && p.Level == sdk.Error
+			}
+		}
+		if upstreamError {
+			return 1
 		}
 		res, err := sdk.Call(context.Background(), nil, "scope", "get")
 		if err != nil || res.Code != 0 {
@@ -132,17 +139,18 @@ func TestExamplePlugin(t *testing.T) {
 	}
 	code, out, errOut := run(t, `{"kind":"finding","id":"F-001"}`+"\n"+`{"kind":"note"}`+"\n")
 	want := `{"kind":"finding","id":"F-001","x-tag-label":"verified"}` + "\n" + `{"kind":"note"}` + "\n" +
-		`{"kind":"problem","path":".","rule":"tag","level":"warning","message":"3 scope rows"}` + "\n"
+		`{"kind":"problem","path":".","rule":"tag","level":"warning","message":"3 scope rows","command":"","schema_version":1}` + "\n"
 	if code != 0 || out != want {
 		t.Errorf("exit %d, stdout %q, stderr %q", code, out, errOut)
 	}
 }
 
-func TestExamplePluginStopsAtAnError(t *testing.T) {
+func TestExamplePluginPassesAnUpstreamErrorThrough(t *testing.T) {
 	report(t)
 	in := `{"kind":"problem","path":"x","rule":"r","level":"error","message":"m"}` + "\n" + `{"kind":"finding","id":"F-001"}` + "\n"
 	code, out, _ := run(t, in)
-	if code != 1 || out != strings.SplitAfter(in, "\n")[0] {
+	want := strings.SplitAfter(in, "\n")[0] + `{"kind":"finding","id":"F-001","x-tag-label":"triaged"}` + "\n"
+	if code != 1 || out != want {
 		t.Errorf("exit %d, stdout %q", code, out)
 	}
 }
@@ -155,7 +163,7 @@ func TestRunAnswersWithoutWork(t *testing.T) {
 		{[]string{"--help"}, "Usage: rpt tag < findings.jsonl\n\nTag findings with a label\n"},
 		{[]string{"__complete", "F-001", "--l"}, "--label\tthe label to set\n:4\n"},
 		{[]string{"__completeNoDesc", ""}, "--label\n:4\n"},
-		{[]string{"--describe"}, `{"summary":"Tag findings with a label","usage":"rpt tag < findings.jsonl","input":"records","output":"records","roles":["filter"],"schemas":{"finding":{"x-tag-label":{"type":"string"}}},"requires":{"schema_version":{"min":2}}}` + "\n"},
+		{[]string{"--describe"}, `{"summary":"Tag findings with a label","usage":"rpt tag < findings.jsonl","input":"records","output":"records","roles":["filter"],"schemas":{"finding":{"x-tag-label":{"type":"string"}}},"requires":{"schema_versions":{"finding":{"min":3,"max":3}}}}` + "\n"},
 	} {
 		code, out, _ := run(t, "", tt.args...)
 		if code != 0 || out != tt.want || worked {

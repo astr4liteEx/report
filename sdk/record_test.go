@@ -55,8 +55,8 @@ func TestRecordsRoundTrip(t *testing.T) {
 		{
 			name: "problem column",
 			run:  roundTrip[Problem],
-			in:   `{"kind":"problem","path":"findings/a.md","line":12,"column":7,"rule":"houseStyle","level":"warning","message":"m"}`,
-			want: `{"kind":"problem","path":"findings/a.md","line":12,"column":7,"rule":"houseStyle","level":"warning","message":"m"}`,
+			in:   `{"kind":"problem","path":"findings/a.md","line":12,"column":7,"rule":"houseStyle","level":"warning","message":"m","command":""}`,
+			want: `{"kind":"problem","path":"findings/a.md","line":12,"column":7,"rule":"houseStyle","level":"warning","message":"m","command":""}`,
 		},
 		{
 			name: "scope row keeps extra CSV columns",
@@ -73,14 +73,14 @@ func TestRecordsRoundTrip(t *testing.T) {
 		{
 			name: "problem keeps unknown fields",
 			run:  roundTrip[Problem],
-			in:   `{"kind":"problem","path":"findings/sqli-login.md","line":4,"rule":"knownSeverity","level":"error","message":"unknown severity \"hgih\"","hint":"use high"}`,
-			want: `{"kind":"problem","path":"findings/sqli-login.md","line":4,"rule":"knownSeverity","level":"error","message":"unknown severity \"hgih\"","hint":"use high"}`,
+			in:   `{"kind":"problem","path":"findings/sqli-login.md","line":4,"rule":"knownSeverity","level":"error","message":"unknown severity \"hgih\"","hint":"use high","command":""}`,
+			want: `{"kind":"problem","path":"findings/sqli-login.md","line":4,"rule":"knownSeverity","level":"error","message":"unknown severity \"hgih\"","command":"","hint":"use high"}`,
 		},
 		{
 			name: "problem about the whole report has no line",
 			run:  roundTrip[Problem],
-			in:   `{"kind":"problem","path":"scope.csv","rule":"scopeIDsExist","level":"warning","message":"m"}`,
-			want: `{"kind":"problem","path":"scope.csv","rule":"scopeIDsExist","level":"warning","message":"m"}`,
+			in:   `{"kind":"problem","path":"scope.csv","rule":"scopeIDsExist","level":"warning","message":"m","command":""}`,
+			want: `{"kind":"problem","path":"scope.csv","rule":"scopeIDsExist","level":"warning","message":"m","command":""}`,
 		},
 		{
 			name: "a report's findings are findings, each target with its row",
@@ -109,7 +109,7 @@ func TestEmitSetsKind(t *testing.T) {
 	if err := Emit(&b, Problem{Path: ".", Rule: "r", Level: Warning, Message: "m"}); err != nil {
 		t.Fatal(err)
 	}
-	if got := b.String(); got != `{"kind":"problem","path":".","rule":"r","level":"warning","message":"m"}`+"\n" {
+	if got := b.String(); got != `{"kind":"problem","path":".","rule":"r","level":"warning","message":"m","command":"","schema_version":1}`+"\n" {
 		t.Errorf("got %s", got)
 	}
 }

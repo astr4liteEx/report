@@ -16,7 +16,7 @@ import (
 // describer asks plugins to describe themselves, with the answers cached
 // in the user's cache folder.
 func describer(reportDir string) *plugin.Describer {
-	d := &plugin.Describer{Env: plugin.Env(os.Environ(), reportDir, self(), report.SchemaVersion), Timeout: 2 * time.Second}
+	d := &plugin.Describer{Env: plugin.Env(os.Environ(), reportDir, self()), Timeout: 2 * time.Second}
 	if dir, err := os.UserCacheDir(); err == nil {
 		d.CacheFile = filepath.Join(dir, "rpt", "describe.json")
 	}

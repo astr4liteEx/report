@@ -170,10 +170,16 @@ SOURCE_BODY = "body"  # a link in the text
 
 # The roles a plugin can declare in Description.roles. Each is a promise the protocol's
 # --describe section spells out.
-ROLE_CHECKER = "checker"  # emits problems about the report; exits 1 only on an error; never changes it
+ROLE_SOURCE = "source"  # produces records from some other input
 ROLE_FILTER = "filter"  # reads records on stdin and writes records on stdout
-ROLE_WRITER = "writer"  # changes the report, only through $RPT_BIN write commands
+ROLE_CONVERTER = "converter"  # reads records and writes records of another kind
+ROLE_CHECKER = "checker"  # emits problems about the report; exits 1 only on an error; never changes it
+ROLE_SINK = "sink"  # changes the report, only through $RPT_BIN write commands
 ROLE_RENDERER = "renderer"  # writes a document from a report record; no records to stdout
+
+# The two sources a command record names.
+SOURCE_BUILTIN = "builtin"
+SOURCE_EXTENSION = "extension"
 
 
 @dataclass(kw_only=True)
@@ -218,6 +224,8 @@ class ScopeRow(Wire):
 
     KIND: ClassVar[str] = KIND_SCOPE
     kind: str = _req()
+    #: Version of this kind; absent means 3.
+    schema_version: int = _req(3)
     id: str = _req()
     host: str = _req()
     #: 0: every port.
@@ -274,6 +282,8 @@ class Finding(Wire):
 
     KIND: ClassVar[str] = KIND_FINDING
     kind: str = _req()
+    #: Version of this kind; absent means 3.
+    schema_version: int = _req(3)
     id: str = ""
     title: str = _req()
     #: The scope rows it was found on.
@@ -299,6 +309,8 @@ class Page(Wire):
 
     KIND: ClassVar[str] = KIND_PAGE
     kind: str = _req()
+    #: Version of this kind; absent means 3.
+    schema_version: int = _req(3)
     id: str = _req()
     title: str = _req()
     path: str = ""
@@ -317,6 +329,8 @@ class Config(Wire):
 
     KIND: ClassVar[str] = KIND_CONFIG
     kind: str = _req()
+    #: Version of this kind; absent means 3.
+    schema_version: int = _req(3)
     format: int = 0
     #: Most severe first.
     severities: list[str] = _list()
@@ -340,6 +354,8 @@ class Evidence(Asset):
 
     KIND: ClassVar[str] = KIND_EVIDENCE
     kind: str = _req()
+    #: Version of this kind; absent means 3.
+    schema_version: int = _req(3)
     #: The owner, when a finding.
     finding: str = ""
     #: The owner, when a page.
@@ -359,6 +375,8 @@ class Problem(Wire):
 
     KIND: ClassVar[str] = KIND_PROBLEM
     kind: str = _req()
+    #: Version of the problem kind itself; absent means 1.
+    schema_version: int = 1
     #: Relative to the report root; "-" for stdin.
     path: str = _req()
     #: 1-based; 0 when the problem has no line.
@@ -398,7 +416,7 @@ class Report(Wire):
 
     KIND: ClassVar[str] = KIND_REPORT
     kind: str = _req()
-    schema_version: int = _req(0)
+    schema_version: int = 3
     #: Most severe first.
     severities: list[str] = _req([])
     #: The fixed sections with this report's headings, then the custom ones it requires.
@@ -421,6 +439,8 @@ class Location(Wire):
 
     KIND: ClassVar[str] = KIND_LOCATION
     kind: str = _req()
+    #: Version of this kind; absent means 3.
+    schema_version: int = _req(3)
     #: Absolute.
     path: str = _req()
     format: int | None = None
@@ -430,16 +450,19 @@ class Location(Wire):
 
 @dataclass(kw_only=True)
 class Version(Wire):
-    """The ``version`` record ``rpt version`` emits."""
+    """The ``version`` record a tool emits: its own version and the current
+    version of each record kind its built-ins may newly produce."""
 
     KIND: ClassVar[str] = KIND_VERSION
     kind: str = _req()
     #: Release tag, module version, or "dev".
     version: str = _req()
-    #: Record schemas this rpt writes.
-    schema_version: int = _req(0)
-    #: Report format this rpt reads.
-    format: int = _req(0)
+    #: Version of the version kind itself; absent means 1.
+    schema_version: int = 1
+    #: Kind name to its current output version. Includes "version": 1.
+    schema_versions: dict[str, int] = _req({})
+    #: Report format this tool reads, when it is rpt.
+    format: int = 0
 
 
 @dataclass(kw_only=True)
@@ -469,20 +492,27 @@ class Range(Wire):
 
 @dataclass(kw_only=True)
 class Requires(Wire):
-    """The rpt versions a plugin works with, each as a range. A range left out fits any
-    version."""
+    """The host record kinds a plugin depends on, each as a range, and the report format
+    for rpt. A missing kind is unconstrained. An unknown requirement member makes
+    compatibility unknown."""
 
-    #: Record schemas, Version.schema_version.
-    schema_version: Range | None = None
+    #: Host-emitted kind name to required inclusive range.
+    schema_versions: dict[str, Range] = _dict()
     #: Report format, Version.format.
     format: Range | None = None
 
-    def fits(self, schema_version: int, format: int) -> bool:
-        """Whether a plugin requiring this works with an rpt writing ``schema_version`` and
-        reading ``format``."""
-        return (self.schema_version is None or self.schema_version.has(schema_version)) and (
-            self.format is None or self.format.has(format)
-        )
+    def fits(self, version: Version) -> bool:
+        """Whether a plugin requiring this works with a host advertising ``version``. A
+        missing advertised kind or an unknown member means unknown, not version 1."""
+        if self.extra or any(r.extra for r in self.schema_versions.values()):
+            return False
+        for kind, want in self.schema_versions.items():
+            got = version.schema_versions.get(kind)
+            if got is None or not want.has(got):
+                return False
+        if self.format is not None and (self.format.extra or not version.format or not self.format.has(version.format)):
+            return False
+        return True
 
 
 @dataclass(kw_only=True)
@@ -515,8 +545,12 @@ class Description(Wire):
     #: "records" for an rpt JSON Lines stream, otherwise "<format>" or "<format>/<tool>".
     input: str = ""
     output: str = ""
-    #: ROLE_CHECKER, ROLE_FILTER, ROLE_WRITER, ROLE_RENDERER; empty is "not said".
+    #: ROLE_SOURCE, ROLE_FILTER, ROLE_CONVERTER, ROLE_CHECKER, ROLE_SINK,
+    #: ROLE_RENDERER; empty is "not said".
     roles: list[str] = _list()
+    #: Record kinds the plugin depends on and produces.
+    reads: list[str] = _list()
+    emits: list[str] = _list()
     schemas: Schemas | None = None
     requires: Requires | None = None
 
@@ -528,8 +562,10 @@ class Command(Description):
 
     KIND: ClassVar[str] = KIND_COMMAND
     kind: str = _req()
+    #: Version of the command kind itself; absent means 1.
+    schema_version: int = 1
     name: str = _req()
-    #: "builtin" or "plugin".
+    #: SOURCE_BUILTIN or SOURCE_EXTENSION.
     source: str = _req()
     #: A plugin's absolute path.
     path: str = ""

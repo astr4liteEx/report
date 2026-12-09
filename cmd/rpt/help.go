@@ -37,8 +37,8 @@ func (e *env) builtin(name string) *cobra.Command {
 // record is a built-in as a command record: its usage lines from its
 // examples, or its use; for a noun, each action's.
 func record(c *cobra.Command) sdk.Command {
-	r := sdk.Command{Kind: "command", Name: c.Name(), Source: "builtin", Summary: c.Short,
-		Input: c.Annotations["input"], Output: c.Annotations["output"]}
+	r := sdk.Command{Kind: "command", Name: c.Name(), Source: sdk.SourceBuiltin}
+	r.Summary, r.Input, r.Output = c.Short, c.Annotations["input"], c.Annotations["output"]
 	if roles := c.Annotations["roles"]; roles != "" {
 		r.Roles = strings.Split(roles, ",")
 	}
@@ -78,14 +78,19 @@ func (e *env) pluginRecords() []sdk.Command {
 	answers := describer(dir).Describe(ps)
 	var out []sdk.Command
 	for _, p := range ps {
-		r := sdk.Command{Kind: "command", Name: p.Name, Source: "plugin", Path: p.Path, Shadowed: isBuiltin(p.Name)}
+		r := sdk.Command{Kind: "command", Name: p.Name, Source: sdk.SourceExtension, Path: p.Path, Shadowed: isBuiltin(p.Name)}
 		a := answers[p.Name]
 		if a.Err != nil {
 			e.log.Warn(fmt.Sprintf("plugin %s: %v", p.Name, a.Err))
 		} else {
 			d := a.Desc
-			r.Summary, r.Usage, r.Version, r.Input, r.Output, r.Roles, r.Requires = d.Summary, d.Usage, d.Version, d.Input, d.Output, d.Roles, d.Requires
-			r.Incompatible = !d.Requires.Fits(report.SchemaVersion, report.FormatVersion)
+			rd, err := d.RecordDescription()
+			if err != nil {
+				e.log.Warn(fmt.Sprintf("plugin %s: %v", p.Name, err))
+			} else {
+				r.Description = rd
+				r.Incompatible = plugin.Compatible(d.Requires, versionInfo()) != nil
+			}
 		}
 		out = append(out, r)
 	}
@@ -184,9 +189,10 @@ func (e *env) runPlugin(name string, args []string) int {
 	dir, _ := e.reportDir()
 	d := describer(dir)
 	a := d.Describe([]plugin.Plugin{p})[name]
-	if a.Err == nil && !a.Desc.Requires.Fits(report.SchemaVersion, report.FormatVersion) {
-		e.log.Warn(fmt.Sprintf("plugin %s may not work with this rpt: it requires schema_version %s and format %s; this rpt writes schema_version %d and reads format %d",
-			name, a.Desc.Requires.SchemaVersion, a.Desc.Requires.Format, report.SchemaVersion, report.FormatVersion))
+	if a.Err == nil {
+		if err := plugin.Compatible(a.Desc.Requires, versionInfo()); err != nil {
+			e.log.Warn(fmt.Sprintf("plugin %s may not work with this rpt: %v", name, err))
+		}
 	}
 	if a.Err == nil && e.tablesFor(a.Desc, args) {
 		return e.pluginTables(p, args, d.Env)

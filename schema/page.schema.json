@@ -8,6 +8,11 @@
     "kind": {
       "const": "page"
     },
+    "schema_version": {
+      "type": "integer",
+      "const": 3,
+      "description": "Version of this kind; absent means 3."
+    },
     "id": {
       "type": "string",
       "pattern": "^P-[0-9]{3,}$",
@@ -48,6 +53,7 @@
   },
   "required": [
     "kind",
+    "schema_version",
     "id",
     "title",
     "body"

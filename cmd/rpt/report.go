@@ -98,9 +98,14 @@ func (e *env) versionCommand() *cobra.Command {
 		Annotations: io_("", "records"),
 		Args:        cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
-			return e.out.Write(sdk.VersionInfo{Kind: "version", Version: rptVersion(), SchemaVersion: report.SchemaVersion, Format: report.FormatVersion})
+			return e.out.Write(versionInfo())
 		},
 	}
+}
+
+// versionInfo is the version advertisement ext compatibility checks use.
+func versionInfo() sdk.VersionInfo {
+	return sdk.VersionInfo{Kind: "version", Version: rptVersion(), SchemaVersions: report.SchemaVersions, Format: report.FormatVersion}
 }
 
 // rptVersion is the release tag, else the module version, else "dev".

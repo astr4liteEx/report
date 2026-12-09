@@ -174,7 +174,7 @@ func (e *env) mergedSettings(key string) (sdk.Config, error) {
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return sdk.Config{}, err
 	}
-	rec := sdk.Config{Kind: "config"}
+	rec := sdk.Config{SchemaVersion: sdk.SchemaVersionConfig, Kind: "config"}
 	merged := user
 	if _, err := e.reportDir(); err == nil {
 		m, err := e.load()

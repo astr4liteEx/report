@@ -53,8 +53,8 @@ func TestDiscoverFirstOnPathWins(t *testing.T) {
 }
 
 func TestEnv(t *testing.T) {
-	got := Env([]string{"HOME=/h", "RPT_BIN=old", "RPT_REPORT_DIR=old"}, "", "/bin/rpt", 2)
-	want := []string{"HOME=/h", "RPT_BIN=/bin/rpt", "RPT_SCHEMA_VERSION=2"}
+	got := Env([]string{"HOME=/h", "RPT_BIN=old", "RPT_REPORT_DIR=old", "RPT_SCHEMA_VERSION=2"}, "", "/bin/rpt")
+	want := []string{"HOME=/h", "RPT_BIN=/bin/rpt"}
 	if !slices.Equal(got, want) {
 		t.Errorf("got %v", got)
 	}

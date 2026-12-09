@@ -43,16 +43,11 @@ class Conformance(unittest.TestCase):
         for c in load("stream.json"):
             with self.subTest(c["name"]):
                 got: list[dict[str, Any]] = []
-                try:
-                    for item in sdk.records(
-                        io.BytesIO(c["input"].encode()), stop_at_error=c.get("stop_at_error", False)
-                    ):
-                        if isinstance(item, sdk.LineError):
-                            got.append({"error_line": item.line})
-                        else:
-                            got.append(rec_json(item))
-                except sdk.Stopped as s:
-                    got.append({"stopped": rec_json(s.rec)})
+                for item in sdk.records(io.BytesIO(c["input"].encode())):
+                    if isinstance(item, sdk.LineError):
+                        got.append({"error_line": item.line})
+                    else:
+                        got.append(rec_json(item))
                 self.assertEqual(got, c["want"])
 
     def test_set_member(self) -> None:

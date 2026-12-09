@@ -8,6 +8,11 @@
     "kind": {
       "const": "finding"
     },
+    "schema_version": {
+      "type": "integer",
+      "const": 3,
+      "description": "Version of this kind; absent means 3."
+    },
     "id": {
       "type": "string",
       "pattern": "^F-[0-9]{3,}$",
@@ -62,6 +67,7 @@
   },
   "required": [
     "kind",
+    "schema_version",
     "title",
     "targets",
     "severity"

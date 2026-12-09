@@ -33,6 +33,12 @@ pub struct Description {
     /// checker. A plugin can hold several; empty is "not said".
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub roles: Vec<String>,
+    /// Record kinds the plugin depends on, from [`crate::kind`].
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub reads: Vec<String>,
+    /// Record kinds the plugin produces.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub emits: Vec<String>,
     /// JSON Schemas (draft 2020-12) for the `x-` names the plugin owns, which `rpt validate`
     /// checks.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -70,13 +76,15 @@ pub struct Schemas {
     pub extra: Map<String, Value>,
 }
 
-/// The rpt versions a plugin works with, each as a range. A range left out fits any version.
+/// The host record kinds a plugin depends on, each as a range, and the report format for
+/// rpt. A missing kind is unconstrained. An unknown requirement member makes compatibility
+/// unknown.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Requires {
-    /// Record schemas, [`crate::Version::schema_version`].
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub schema_version: Option<Range>,
+    /// Host-emitted kind name to required inclusive range.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub schema_versions: BTreeMap<String, Range>,
     /// Report format, [`crate::Version::format`].
     #[serde(skip_serializing_if = "Option::is_none")]
     pub format: Option<Range>,
@@ -85,11 +93,24 @@ pub struct Requires {
 }
 
 impl Requires {
-    /// Whether a plugin requiring this works with an rpt writing `schema_version` and reading
-    /// `format`.
-    pub fn fits(&self, schema_version: u32, format: u32) -> bool {
-        self.schema_version.as_ref().is_none_or(|r| r.has(schema_version))
-            && self.format.as_ref().is_none_or(|r| r.has(format))
+    /// Whether a plugin requiring this works with a host advertising `version`. A missing
+    /// advertised kind or an unknown member means unknown, not version 1.
+    pub fn fits(&self, version: &crate::Version) -> bool {
+        if !self.extra.is_empty() || self.schema_versions.values().any(|r| !r.extra.is_empty()) {
+            return false;
+        }
+        for (kind, want) in &self.schema_versions {
+            match version.schema_versions.get(kind) {
+                Some(got) if want.has(*got) => {}
+                _ => return false,
+            }
+        }
+        if let Some(format) = &self.format {
+            if !format.extra.is_empty() || version.format == 0 || !format.has(version.format) {
+                return false;
+            }
+        }
+        true
     }
 }
 
@@ -133,16 +154,28 @@ impl fmt::Display for Range {
 /// The roles a plugin can declare in [`Description::roles`]. Each is a promise the protocol's
 /// `--describe` section spells out.
 pub mod role {
+    /// Produces records from some other input.
+    pub const SOURCE: &str = "source";
+    /// Reads records on stdin and writes records on stdout.
+    pub const FILTER: &str = "filter";
+    /// Reads records and writes records of another kind.
+    pub const CONVERTER: &str = "converter";
     /// Emits problem records about the report, exits 1 only when one is an error, and never
     /// changes the report.
     pub const CHECKER: &str = "checker";
-    /// Reads records on stdin and writes records on stdout.
-    pub const FILTER: &str = "filter";
     /// Changes the report, only through `$RPT_BIN` write commands.
-    pub const WRITER: &str = "writer";
+    pub const SINK: &str = "sink";
     /// Reads a report record and writes a document to a place it's given (a file or folder
     /// flag); never changes the report and writes no records to stdout.
     pub const RENDERER: &str = "renderer";
+}
+
+/// The two sources a command record names.
+pub mod command_source {
+    /// A command built into the tool.
+    pub const BUILTIN: &str = "builtin";
+    /// A separately dispatched `<tool>-<name>` extension.
+    pub const EXTENSION: &str = "extension";
 }
 
 type RunFn = dyn Fn(&[OsString], &mut dyn BufRead, &mut dyn Write, &mut dyn Write) -> i32;

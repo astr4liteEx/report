@@ -8,6 +8,11 @@
     "kind": {
       "const": "evidence"
     },
+    "schema_version": {
+      "type": "integer",
+      "const": 3,
+      "description": "Version of this kind; absent means 3."
+    },
     "finding": {
       "type": "string",
       "description": "ID of the finding that makes the reference. A record has finding or page, not both."
@@ -67,6 +72,7 @@
   },
   "required": [
     "kind",
+    "schema_version",
     "exists"
   ],
   "additionalProperties": true
