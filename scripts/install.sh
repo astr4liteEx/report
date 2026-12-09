@@ -1,19 +1,12 @@
 #!/usr/bin/env bash
-# install.sh builds rpt from the working tree and installs it to a local bin
-# directory: $1 if given, else $PREFIX/bin, else ~/.local/bin. The version is
-# `git describe` output, marked -dirty when the tree has uncommitted changes.
+# Build and install with chainkit's shared implementation. The old positional
+# form (`scripts/install.sh [<bin-dir>]`) still names the destination.
 set -euo pipefail
-cd "$(dirname "$0")/.."
-
-bindir=${1:-${PREFIX:-$HOME/.local}/bin}
-version=$(git describe --tags --always --dirty --match 'v*' 2>/dev/null || echo dev)
-
-mkdir -p "$bindir"
-CGO_ENABLED=0 go build -trimpath \
-	-ldflags "-s -w -X main.version=$version" -o "$bindir/rpt" ./cmd/rpt
-
-echo "installed rpt $version to $bindir/rpt"
-case ":$PATH:" in
-*":$bindir:"*) ;;
-*) echo "note: $bindir is not on your PATH" >&2 ;;
-esac
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
+chainkit=${CHAINKIT_DIR:-"$root/../chainkit"}
+args=()
+if (($#)) && [[ $1 != -* ]]; then
+	args+=(--bin-dir "$1")
+	shift
+fi
+exec "$chainkit/scripts/install.sh" --root "$root" "${args[@]}" "$@"

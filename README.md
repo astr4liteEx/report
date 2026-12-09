@@ -7,7 +7,7 @@
 [![CI](https://github.com/astr4liteEx/rpt/actions/workflows/ci.yml/badge.svg)](https://github.com/astr4liteEx/rpt/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/astr4liteEx/rpt/sdk.svg)](https://pkg.go.dev/github.com/astr4liteEx/rpt/sdk)
 ![Go 1.27](https://img.shields.io/badge/go-1.27-00ADD8?logo=go&logoColor=white)
-![Linux | macOS | Windows](https://img.shields.io/badge/platform-linux%20%7C%20macos%20%7C%20windows-lightgrey)
+![Linux](https://img.shields.io/badge/platform-linux-lightgrey)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
 [Overview](#overview) • [Install](#install) • [Quick start](#quick-start) • [Commands](#commands) • [Plugins](#plugins) • [Companion projects](#companion-projects) • [Documentation](#documentation)
@@ -41,7 +41,7 @@ acme-external/
 
 ## Install
 
-**From a release:** download `rpt_<version>_<os>_<arch>.tar.gz` (`linux` or `darwin`, `amd64` or `arm64`; a `.zip` for `windows`), check it against `SHA256SUMS`, and put `rpt` on your `PATH`. The archives are reproducible: building the tagged commit with `scripts/release.sh` gives the same bytes.
+**From a release:** download `rpt_<version>_linux_<arch>.tar.gz` (`amd64` or `arm64`), check it against `SHA256SUMS`, and put `rpt` on your `PATH`; or extract it and run its `install.sh`. The archives are reproducible: building the tagged commit with `scripts/release.sh` gives the same bytes.
 
 **With [gah](https://github.com/get-gah/gah):** installs the latest release to `~/.local/bin` (add `--tag=<version>` for a specific one):
 
@@ -62,7 +62,7 @@ scripts/install.sh
 ```
 
 > [!IMPORTANT]
-> rpt is developed and tested on Linux. The macOS and Windows builds are provided but not tested; on Windows a plugin runs as a child process rather than replacing rpt.
+> rpt is developed and tested on Linux, and releases are Linux only.
 
 **Shell completion:** Tab completes commands, actions, flags, IDs with their titles or hosts, severity levels, config keys and evidence references, read fresh from the report each time; a plugin completes its own arguments. Load the script for your shell:
 
@@ -252,7 +252,7 @@ Both follow the [plugin protocol](docs/plugin-protocol.md), so once on your `PAT
 ```sh
 go test ./...
 scripts/check.sh   # everything CI runs: vet, staticcheck, race tests, the Rust and Python SDKs, govulncheck and a check of the release binary
-scripts/release.sh --snapshot   # the release archives for every platform, from HEAD, into dist/
+scripts/release.sh --snapshot   # the Linux release archives from HEAD, into dist/
 ```
 
 rpt and the Go SDK are two Go modules; `go.work` puts them in one workspace, so rpt builds against the SDK in `sdk/`. A release tags both on one commit, `vX.Y.Z` and `sdk/vX.Y.Z`, with `go.mod` requiring that SDK version. The Rust (`sdk-rust/`) and Python (`sdk-python/`) SDKs carry the same version in `Cargo.toml` and `pyproject.toml`; `scripts/release.sh` checks all of this. `scripts/check.sh` needs `cargo`, `python3` and [`uv`](https://docs.astral.sh/uv/) for those two. The SDKs share the conformance cases in [`testdata/sdk`](testdata/sdk).

@@ -59,4 +59,7 @@ if [ "$code" != 1 ] || [ "$got" != "$want" ]; then
 	echo "rpt validate on the fixture: exit $code, output $got; want exit 1 and only the planted S-99 problem" >&2
 	exit 1
 fi
+
+echo "== packaging"
+scripts/test-packaging.sh
 echo "all checks passed"
