@@ -2,20 +2,24 @@
 
 Steps for building or changing an rpt plugin, in any language. The rules a plugin follows are in [`docs/plugin-protocol.md`](plugin-protocol.md); read it first and keep it open, since every step below applies it. Record shapes are in [`schema/`](../schema).
 
+The linked shared protocol is the target for the rebuild. The existing rpt
+implementation and SDKs may not yet meet every rule.
+
 ## 1. Place the plugin
 
 Decide what the plugin is, since that decides which protocol sections bind it:
 
 - **Source**: produces records from outside input (a scanner parser). Writes `finding` records; never needs stdin from rpt. It doesn't know the report's scope, so each target gets a `host` (and `port`, `protocol`) and no `scope`; `rpt scope match` attributes them.
 - **Filter**: reads records on stdin, writes records on stdout (scoring, redaction). Pass-through rules apply.
-- **Sink**: consumes records (a renderer reading `$RPT_BIN assemble`). Checks `schema_version`. Records key sections by fixed key (`remediation`), not heading; a renderer printing headings takes this report's from the report record's `sections`, so it needs only stdin, after a redaction filter too.
+- **Sink**: consumes records and changes a store, service or file through the owning tool.
+- **Renderer**: reads records such as `$RPT_BIN assemble` and writes a document to a given place. Checks `schema_version`. Records key sections by fixed key (`remediation`), not heading; a renderer printing headings takes this report's from the report record's `sections`, so it needs only stdin, after a redaction filter too.
 - **Checker**: emits `problem` records under its own rule names, each with `command` set to its own name, located with `$RPT_BIN finding get --json --lines`, which also gives each finding file's absolute path (`lines.file`) for loading the whole file.
 
 Done when the plugin has a command name that is not an rpt built-in (`rpt help --json | jq -r 'select(.source=="builtin").name'` lists them) and a one-line summary.
 
 ## 2. Write `--describe`
 
-Print the description object and exit 0, before any other work. Declare `input` and `output` (`records`, or a data type like `xml/nessus`; see the protocol's `--describe` section; `"output":"records"` also has rpt show the plugin's records as tables on a terminal, so draw none yourself), reusing names other plugins already use for the same data (`rpt help --json | jq -r '.input, .output'`). Declare `roles` too, so tools find the plugin by what it is: `checker` or `filter` if step 1 placed it there, and `writer` if it changes the report; declare only roles whose promise (the same section) it keeps every run. If the plugin writes `x-<command>-…` keys, columns or record kinds, or reads settings from `x-<command>` in `rpt.yaml`, declare a schema for each under `schemas` (the protocol's `schemas` section), so `rpt validate` checks them. Declare `requires` with the schema versions and report formats it handles. Done when `rpt-<command> --describe | jq -e .summary` prints the summary and exits 0.
+Print the description object and exit 0, before any other work. Declare `input` and `output` (`records`, or a data type like `xml/nessus`; see the protocol's `--describe` section; `"output":"records"` also has rpt show the plugin's records as tables on a terminal, so draw none yourself), reusing names other plugins already use for the same data (`rpt help --json | jq -r '.input, .output'`). Declare `roles` too, so tools find the plugin by what it is: `checker`, `filter`, `converter`, `sink` or `renderer` as appropriate; declare only roles whose promise the shared protocol defines and that it keeps every run. If the plugin writes `x-<command>-…` keys, columns or record kinds, or reads settings from `x-<command>` in `rpt.yaml`, declare a schema for each under `schemas` (the protocol's `schemas` section), so `rpt validate` checks them. Declare `requires` with the schema versions and report formats it handles. Done when `rpt-<command> --describe | jq -e .summary` prints the summary and exits 0.
 
 ## 3. Write the work
 
@@ -31,7 +35,7 @@ Run every check; the plugin is done when all pass:
 - [ ] An unknown member on a record the plugin changes survives (filters).
 - [ ] The plugin works with no `RPT_*` variable set.
 - [ ] Findings it writes go into a scratch copy of a report with `rpt finding add`, and `rpt validate` on that copy reports no new errors (sources).
-- [ ] With the plugin on `PATH`, `rpt help` lists it with `source` `plugin`, its summary, IO and roles, not shadowed, and `rpt <command>` runs it.
+- [ ] With the plugin on `PATH`, `rpt help` lists it with `source` `extension`, its summary, IO and roles, not shadowed, and `rpt <command>` runs it.
 - [ ] It reads the report only through rpt: no parsing of finding files, `rpt.yaml` or `scope.csv` (stock and community plugins). Loading a whole finding file read-only at the path rpt gives, to lint or scan it, is allowed. If it can't do its job without that, stop and file a feature request for rpt instead (the protocol's "Ask, don't re-derive").
 
 ## Go plugins

@@ -1,16 +1,24 @@
 # rpt plugin protocol
 
-A plugin is any program, in any language, that follows this page. The core runs it as `rpt <command>`; it also runs on its own. The record shapes live in [`schema/`](../schema); everything else a plugin must do is here. Optional SDKs implement it for [Go](../sdk), [Rust](../sdk-rust) and [Python](../sdk-python). For a step-by-step walk through building one, see the [plugin guide](plugin-guide.md).
+A plugin is an extension the core runs as `rpt <command>`; it also runs on
+its own. The shared [record protocol](../../chainkit/docs/protocol.md) and
+[CLI style](../../chainkit/docs/style.md) are the parent contract. This page
+adds what is specific to rpt: its environment, discovery details, report
+access, extension schemas and requirements. The rpt-owned record shapes live
+in [`schema/`](../schema). Optional SDKs implement the current protocol for
+[Go](../sdk), [Rust](../sdk-rust) and [Python](../sdk-python); see the
+[plugin guide](plugin-guide.md).
 
-Supported systems: Linux and macOS, where rpt replaces itself with the plugin. On Windows rpt runs the plugin as a child, passing its standard streams and exit code through. On every system, a plugin that prints records runs as rpt's child on a terminal so rpt can draw its tables (see Output and exit codes).
+The shared pages describe the target for the rebuild; rpt and its SDKs may
+not yet implement every change. The links above work in the local `tools`
+checkouts and need published URLs when chainkit has one.
 
 ## Finding and running a plugin
 
-- **Name:** an executable regular file named `rpt-<command>` in a `PATH` folder. `<command>` is lowercase letters, digits and hyphens.
-- **Lookup:** `rpt <command>` runs the built-in command if there is one (`rpt help` lists them); built-ins always win. Otherwise it runs the first `rpt-<command>` in `PATH` order, skipping empty and relative `PATH` entries.
-- **Arguments:** passed byte for byte, without the command name: `rpt parse-nuclei --strict a.json` runs `rpt-parse-nuclei --strict a.json`. rpt never parses them.
-- **Process:** rpt replaces itself with the plugin (`exec`), so the plugin owns stdin, stdout, stderr, signals and the exit code. The one exception is a plugin declaring `"output":"records"` run on a terminal: rpt runs it as a child and reads its stdout to draw tables (see Output and exit codes). If the plugin can't be started, rpt exits 126.
-- **Listing:** `rpt help` lists the built-ins, then every plugin it finds with its `--describe` answer, all as `command` records with `source` `builtin` or `plugin`. A plugin named like a built-in is listed with `shadowed: true`: `rpt <command>` never runs it. `rpt --help` also lists every plugin that isn't shadowed, under "Plugin commands".
+Follow the shared dispatch and discovery rules in CLI style §6.2. rpt's
+`help` lists a shadowed plugin with `shadowed: true`. The shared `command`
+record uses `source: "extension"` for a plugin; the current rpt implementation
+still emits `plugin` until it moves to the shared kind.
 
 ## Environment
 
@@ -20,7 +28,7 @@ Set when rpt starts the plugin. A plugin runs without any of them: started direc
 | --- | --- | --- |
 | `RPT_BIN` | Absolute path of the rpt that started the plugin. Call back into rpt through it, so the plugin and the core agree on the format | `rpt` from `PATH` |
 | `RPT_REPORT_DIR` | Absolute path of the report folder, found from `$RPT_REPORT_DIR` or the nearest folder holding `rpt.yaml`. Unset when there is no report, and when the plugin runs on its own: to open a finding file, use `lines.file` from `$RPT_BIN finding get --json --lines` | The plugin's own `--report` flag, or none |
-| `RPT_SCHEMA_VERSION` | Version of the record schemas this rpt writes, now `3` | `schema_version` in the records read |
+| `RPT_SCHEMA_VERSION` | Version of the record schemas this rpt writes, now `3` | `schema_version` where present in records read; current rpt omits it on most kinds |
 
 ## `--help` and `__complete`
 
@@ -29,38 +37,25 @@ Like `--describe`, these do no work, need no report and read no stdin:
 - `--help` (or `-h`) alone: print the usage and what the plugin does, as text, and exit 0. This is the plugin's help when it runs on its own (`rpt-<plugin> --help`), and `rpt <plugin> --help` reaches it too, since rpt passes a plugin's arguments through. `rpt help <plugin>` (or `rpt --help <plugin>`) doesn't run it: rpt draws help from `--describe` (the `summary`, `input`, `output`, `roles` and the plugin's path, then `usage` as the example) in the same style as a built-in's help. rpt doesn't know a plugin's flags, so `usage` should name them. Keep the two in agreement; the SDKs answer `--help` from the same description.
 - `__complete <args...> <word>`: shell completion, in cobra's format. Print one candidate per line, `value` or `value<TAB>description`, starting with `<word>` (ignore case), then a last line `:<directive>`: `:4` for "only these", `:0` to let the shell add file names, `:16` for directories only. Exit 0. rpt calls it with stdin from `/dev/null` and the 2-second `--describe` timeout; if the plugin fails, times out or prints anything else, the shell completes file names.
 
-Each SDK's `run` answers both; give the plugin a completion function for candidates.
+Each current SDK's `run` answers both; give the plugin a completion function for candidates.
 
 ## `--describe`
 
-Given the single argument `--describe`, print one JSON object on one line and exit 0, within 2 seconds, with no other effect:
+The shared `--describe` contract is in protocol §5. rpt adds the optional
+`requires` and `schemas` members described below:
 
 ```json
 {"summary":"Parse nuclei JSON Lines into finding records","usage":"rpt parse-nuclei < results.jsonl","version":"0.3.1","input":"jsonl/nuclei","output":"records"}
 ```
 
-`summary` is required; the shape is `$defs/description` in [`schema/command.schema.json`](../schema/command.schema.json). A plugin that is slower, fails or prints anything else is still listed by `rpt help`, with a warning and no summary. Every built-in answers `--describe` the same way.
-
-`input` and `output` name the data the plugin takes and gives, so a person sees what it does at a glance and another plugin can find, say, the parser for Nessus XML in `rpt help --json`:
-
-- `records`: an rpt JSON Lines stream (see Records).
-- Anything else: `<format>` or `<format>/<tool>`, lowercase, e.g. `xml/nessus`, `jsonl/nuclei`, `pdf`. The format alone is the plain answer; the tool tells two files of one format apart. There is no registry: reuse a name another plugin already uses for the same data.
-- Leave a side out when there is nothing to say; absent means "not said", not "none".
-
-`roles` names what the plugin is, which `input` and `output` can't say: a checker and an importer both give `records`. A tool on top of rpt reads it from `rpt help --json`, say to run every checker from one key. It is an array, since a plugin can hold several roles, and each role is a promise:
-
-- `checker`: emits `problem` records about the report; exits 1 only when one is an error; never changes the report. `rpt validate` is one. To check records before a writer takes them, put `$RPT_BIN validate -` between: it passes a clean stream through unchanged and stops a broken one, so the writer adds nothing.
-- `filter`: reads records on stdin and writes records on stdout, such as redaction or `rpt scope match`.
-- `writer`: changes the report, only through `$RPT_BIN` write commands.
-- `renderer`: reads a report record and writes a document to a place it's given (a file or folder flag); never changes the report and writes no records to stdout.
-
-Declare only roles whose promise the plugin keeps every run. Absent means "not said", as for `input` and `output`.
-
-```json
-{"summary":"Lint finding files with rumdl","usage":"rpt lint [file...]","output":"records","roles":["checker"]}
-```
-
-rpt never checks `input`, `output` or `roles`, and acts only on `"output":"records"`, which shows the plugin's records as tables on a terminal (see Output and exit codes). `rpt help` carries every member of the answer into the plugin's `command` record, unknown ones too, except `schemas` and the members that are rpt's: `kind`, `name`, `source`, `path`, `shadowed` and `incompatible`.
+The current rpt shape is `$defs/description` in
+[`schema/command.schema.json`](../schema/command.schema.json). A plugin that
+is slower, fails or prints anything else is still listed by `rpt help`, with
+a warning and no summary. rpt acts on `"output":"records"` to show the
+plugin's records as tables on a terminal (see Output and exit codes).
+`rpt help` carries every member of the answer into the plugin's `command`
+record, unknown ones too, except `schemas` and the members that are rpt's:
+`kind`, `name`, `source`, `path`, `shadowed` and `incompatible`.
 
 ### `requires`
 
@@ -86,36 +81,16 @@ Schemas are draft 2020-12; a `$schema` naming another draft is refused. A `$ref`
 
 ## Records
 
-Data moves as **JSON Lines**: UTF-8, one JSON object per line, each with a `kind` member naming its schema: `finding`, `page`, `scope`, `config`, `evidence`, `problem`, `report`, `version`, `command`, `location` ([`schema/`](../schema)). Kinds a plugin adds are named `x-<command>-…`. Every record keeps members it doesn't know, so newer fields survive older programs.
-
-Reading a stream:
-
-- Accept LF or CRLF line ends; write LF.
-- Skip blank lines.
-- Accept lines up to 16 MiB; a longer line is a malformed line.
-- A malformed line (not JSON, or JSON that isn't an object) is a problem in the input: report it as an error-level `problem` record with `path` `-`, its `line` in the stream and rule `input`, and on stderr (`rpt-x: -:12: not a JSON object`). A filter or checker drops it, keeps reading and exits 1 at the end; a writer or renderer stops, as below.
-- **An error-level `problem` record on stdin** means something upstream failed. A **writer** or **renderer** stops: it changes nothing and renders nothing, passes the problems on, and exits 1, so nothing downstream of an error acts on a partial stream. A **filter** or **checker** passes it through and carries on. Warnings never stop anything. Every rpt command that reads records stops this way.
-
-Filtering a stream (stdin to stdout):
-
-- **Pass through** every record you don't handle, byte for byte: other kinds, and objects with no `kind`.
-- **Change only the members you own** in records you do handle, keeping the rest, unknown members included.
+Follow the shared protocol's records and streams rules. rpt owns `finding`,
+`page`, `scope`, `config`, `evidence`, `report` and `location`; plugin kinds
+are named `x-<command>-…`. The current rpt implementation also owns `problem`,
+`command` and `version` pending their move to chainkit. Current rpt schemas
+are version 3, but most of its records do not carry `schema_version`; see
+protocol P1.5 before interpreting unversioned streams during migration.
 
 ## Output and exit codes
 
-- stdout carries records only: JSON Lines when stdout is a pipe or file. A table or other human form is allowed on a terminal.
 - **rpt draws the tables for you** when the plugin's `--describe` says `"output":"records"` and `rpt <plugin>` runs on a terminal: rpt runs the plugin as its child, with stdout a pipe, and shows the records the way `rpt table` does. rpt's own kinds get rpt's tables; other kinds print as JSON lines after them; `problem` records are left out, since the plugin has put them on stderr. stdin and stderr are rpt's own, so prompts on `/dev/tty` work, and Ctrl-C at the terminal reaches the plugin directly. The exit code is the plugin's, or `1` when it exited 0 but printed a line that isn't a record; a plugin killed by a signal shows nothing and gives 128 and the signal's number. An argument that is `--json`, `--help`, `-h` or `--describe` or starts with `__complete`, `rpt --json <plugin>`, and a stdout that isn't a terminal run the plugin in rpt's place as usual. Output that doesn't start with `{` (help or version text from a subcommand) passes through unchanged. So declare `"output":"records"` only when the plugin prints records on every run that isn't one of those; a plugin that draws on the terminal itself leaves it out.
-- **Problems go both ways:** each one is a `problem` record on stdout, in the stream with the other records, and a text line on stderr. On a terminal showing a table, the text alone. A problem names the `command` that found it (your plugin's name, as in `rpt <name>`); never change the `command` of a problem passing through. rpt does the same: a broken finding file in `rpt finding get` is a problem record (rule `readable`) after the good findings, and an unknown ID is one with rule `exists`.
-- stderr carries messages, one per line: `<program>: <path>:<line>:<column>: <message>`, with `warning: ` before the message for warnings; leave out what isn't known (most messages have no column).
-- Exit codes: `0` success; `1` problems in the report or its input (the run still did what it could), or a failure after the arguments were understood; `2` usage error, and only that; `3` the plugin couldn't do its work, such as a tool it needs being missing, failing or timing out, so its output says nothing about the report (say why in one stderr line). `126` belongs to rpt (the plugin couldn't start). rpt's own commands use `3` the same way: a file changed while rpt wrote it, nothing was written, and running again is the fix.
-
-## In a pipeline
-
-A plugin is one stage of a shell pipeline, so its failures reach the other stages:
-
-- **A hang stalls the whole chain.** Downstream waits for input, upstream blocks once the pipe buffer fills, and nothing times out; only Ctrl-C stops it. Make every wait the plugin does (network, child processes) end on its own.
-- **A crash looks like a short input.** Downstream sees end of input and finishes on the records that arrived; upstream is killed by a broken pipe. Write each record as one complete line, so a crash leaves at most one cut-off line, which readers report as malformed. On any failure, exit non-zero.
-- **Shells hide mid-chain failures.** A pipeline's exit status is its last command's, so `rpt-parse | rpt-x | rpt finding add` exits 0 even when `rpt-x` died, and `rpt finding add` has added a partial set. Tell users of the plugin, in its usage or docs, to run chains with `set -o pipefail` (bash, zsh), and to stage an import through a file when a partial import would hurt: `rpt-x < in > out.jsonl && rpt finding add < out.jsonl`.
 
 ## Working with a report
 
