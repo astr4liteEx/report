@@ -117,7 +117,11 @@ func (e *env) readStdin() ([]sdk.Rec, error) {
 		}
 		recs = append(recs, rec)
 		if rec.Kind == "problem" {
-			var p sdk.Problem
+			// A malformed ancillary field must not hide an upstream error.
+			// Inspect the level independently of the rest of the problem.
+			var p struct {
+				Level sdk.Level `json:"level"`
+			}
 			stop = stop || json.Unmarshal(rec.Raw, &p) == nil && p.Level == sdk.Error
 		}
 	}
@@ -128,10 +132,18 @@ func (e *env) readStdin() ([]sdk.Rec, error) {
 		if rec.Kind != "problem" {
 			continue
 		}
+		if !e.out.Table() {
+			if err := e.out.WriteRaw(rec.Raw); err != nil {
+				return nil, err
+			}
+			continue
+		}
 		var p sdk.Problem
-		if json.Unmarshal(rec.Raw, &p) == nil && e.out.Table() {
-			e.problem(report.Problem{Path: p.Path, Line: p.Line, Rule: p.Rule, Level: string(p.Level), Message: p.Message})
-		} else if err := e.out.WriteRaw(rec.Raw); err != nil {
+		if err := json.Unmarshal(rec.Raw, &p); err != nil {
+			if err := e.problem(report.Problem{Path: report.StreamPath, Line: rec.Line, Rule: ruleInput, Level: report.Error, Message: "invalid upstream problem: " + err.Error()}); err != nil {
+				return nil, err
+			}
+		} else if err := e.problem(report.Problem{Path: p.Path, Line: p.Line, Rule: p.Rule, Level: string(p.Level), Message: p.Message}); err != nil {
 			return nil, err
 		}
 	}
