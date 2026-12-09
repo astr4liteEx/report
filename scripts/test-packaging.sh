@@ -23,7 +23,7 @@ scripts/release.sh --snapshot --output "$tmp/two"
 for name in SHA256SUMS rpt_snapshot_linux_amd64.tar.gz rpt_snapshot_linux_arm64.tar.gz; do
 	cmp "$tmp/one/$name" "$tmp/two/$name"
 done
-if (cd "$tmp/one" && ls -1 | grep -Eq 'darwin|windows|zip$'); then
+if find "$tmp/one" -maxdepth 1 -type f -printf '%f\n' | grep -Eq 'darwin|windows|zip$'; then
 	echo "non-Linux archive was built" >&2
 	exit 1
 fi
