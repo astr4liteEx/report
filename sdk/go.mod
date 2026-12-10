@@ -1,4 +1,4 @@
-module github.com/astr4liteEx/rpt/sdk
+module github.com/astr4liteEx/report/sdk
 
 go 1.27.0
 

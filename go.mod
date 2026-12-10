@@ -1,4 +1,4 @@
-module github.com/astr4liteEx/rpt
+module github.com/astr4liteEx/report
 
 go 1.27.0
 
@@ -8,7 +8,7 @@ require (
 	charm.land/fang/v2 v2.0.1
 	charm.land/lipgloss/v2 v2.0.1
 	github.com/astr4liteEx/chainkit v0.0.0
-	github.com/astr4liteEx/rpt/sdk v0.2.1
+	github.com/astr4liteEx/report/sdk v0.2.1
 	github.com/charmbracelet/colorprofile v0.4.2
 	github.com/charmbracelet/x/ansi v0.11.6
 	github.com/charmbracelet/x/term v0.2.2

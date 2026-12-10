@@ -1,4 +1,4 @@
-// Package cli holds the output conventions every rpt verb follows: terminal
+// Package cli holds the output conventions every report verb follows: terminal
 // detection, the JSON Lines writer, tables and exit-code names. It never
 // reads report files. There is no template output: JSON Lines is the data
 // format, and jq is the query language.

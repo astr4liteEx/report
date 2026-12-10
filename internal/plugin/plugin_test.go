@@ -8,13 +8,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/astr4liteEx/rpt/internal/report"
+	"github.com/astr4liteEx/report/internal/report"
 )
 
-// script writes an executable rpt-<name> shell script into dir.
+// script writes an executable report-<name> shell script into dir.
 func script(t *testing.T, dir, name, body string) string {
 	t.Helper()
-	p := filepath.Join(dir, "rpt-"+name)
+	p := filepath.Join(dir, "report-"+name)
 	if err := os.WriteFile(p, []byte("#!/bin/sh\n"+body+"\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -35,7 +35,7 @@ func TestDiscoverFirstOnPathWins(t *testing.T) {
 	script(t, b, "tag", "")
 	script(t, b, "zip", "")
 	script(t, b, "Bad", "")
-	os.WriteFile(filepath.Join(b, "rpt-noexec"), []byte("x"), 0o644)
+	os.WriteFile(filepath.Join(b, "report-noexec"), []byte("x"), 0o644)
 	got := Discover(strings.Join([]string{"", "relative", a, b}, string(os.PathListSeparator)))
 	var names []string
 	for _, p := range got {
@@ -53,8 +53,8 @@ func TestDiscoverFirstOnPathWins(t *testing.T) {
 }
 
 func TestEnv(t *testing.T) {
-	got := Env([]string{"HOME=/h", "RPT_BIN=old", "RPT_REPORT_DIR=old", "RPT_SCHEMA_VERSION=2"}, "", "/bin/rpt")
-	want := []string{"HOME=/h", "RPT_BIN=/bin/rpt"}
+	got := Env([]string{"HOME=/h", "REPORT_BIN=old", "REPORT_REPORT_DIR=old", "REPORT_SCHEMA_VERSION=2"}, "", "/bin/report")
+	want := []string{"HOME=/h", "REPORT_BIN=/bin/report"}
 	if !slices.Equal(got, want) {
 		t.Errorf("got %v", got)
 	}
@@ -121,7 +121,7 @@ func TestCheckSchemas(t *testing.T) {
 	names := []report.XName{
 		{Noun: "finding", Name: "x-api-export-id", Path: "findings/a.md", Line: 4, Value: []byte(`"seven"`)},
 		{Noun: "finding", Name: "x-api", Path: "findings/a.md", Line: 5, Value: []byte(`1`)},
-		{Noun: "config", Name: "x-api-export", Path: "rpt.yaml", Line: 9, Value: []byte(`{}`)},
+		{Noun: "config", Name: "x-api-export", Path: "report.yaml", Line: 9, Value: []byte(`{}`)},
 		{Noun: "finding", Name: "x-gone", Path: "findings/a.md", Line: 6, Value: []byte(`1`)},
 		{Noun: "finding", Name: "x-unowned", Path: "findings/a.md", Line: 7, Value: []byte(`1`)},
 	}
@@ -132,7 +132,7 @@ func TestCheckSchemas(t *testing.T) {
 	want := []string{
 		"findings/a.md error x-api-export-id: got string, want integer (schema from api-export)",
 		". warning plugin api: the schema for x-api doesn't compile:",
-		"rpt.yaml error x-api-export: missing property 'url' (schema from api-export)",
+		"report.yaml error x-api-export: missing property 'url' (schema from api-export)",
 		". warning plugin gone: file does not exist; the x- names it owns are unchecked",
 	}
 	if len(got) != len(want) {

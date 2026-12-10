@@ -1,33 +1,33 @@
-# rpt
+# report
 
-rpt is a pentest report engine: its core defines and enforces the report format.
+report is a pentest report engine: its core defines and enforces the report format.
 
 Words shared with other tools are in the [shared glossary](../chainkit/docs/glossary.md).
 
 ## Report
 
-A report may be version-controlled by whoever owns it, but rpt never requires
-that. rpt's revs fingerprint findings, pages, scope rows and the report config.
+A report may be version-controlled by whoever owns it, but report never requires
+that. report's revs fingerprint findings, pages, scope rows and the report config.
 
 **Report root**:
-The top folder of a report, the one that holds `rpt.yaml`.
+The top folder of a report, the one that holds `report.yaml`.
 _Avoid_: report dir, base dir
 
 **Report config**:
-The `rpt.yaml` file at the report root: format version, severity levels, required sections, the fixed sections' headings, page order, required pages, rule levels, and each plugin's settings.
-_Avoid_: settings (alone), rpt.toml
+The `report.yaml` file at the report root: format version, severity levels, required sections, the fixed sections' headings, page order, required pages, rule levels, and each plugin's settings.
+_Avoid_: settings (alone), report.toml
 
 **Plugin settings**:
 A plugin's own section of the report config, under `x-<plugin>`. The core keeps and edits it but never reads it or passes it on.
-_Avoid_: plugin config file, `.rpt-plugins.yaml`
+_Avoid_: plugin config file, `.report-plugins.yaml`
 
 **Format version**:
-The `format` number in the report config, telling rpt which version of the report format a folder follows.
+The `format` number in the report config, telling report which version of the report format a folder follows.
 _Avoid_: schema version (that numbers the record schemas)
 
 ## Findings
 
-rpt stores each finding as one markdown file with YAML frontmatter. A
+report stores each finding as one markdown file with YAML frontmatter. A
 validation problem identifies a broken report rule and its file and, when
 known, line.
 
@@ -64,7 +64,7 @@ The name records give a finding's section: a fixed section's key (`poc`), or a c
 _Avoid_: section ID, section name
 
 **Fixed section**:
-One of the three sections rpt knows by key: `description`, `remediation`, `poc`. A report may rename its heading in the report config; records always carry the key.
+One of the three sections report knows by key: `description`, `remediation`, `poc`. A report may rename its heading in the report config; records always carry the key.
 _Avoid_: standard section, built-in section
 
 **Required section**:
@@ -82,19 +82,19 @@ _Avoid_: stats, totals
 ## Core and plugins
 
 **Core**:
-The `rpt` binary and its built-in commands, which only define and enforce the report format.
+The `report` binary and its built-in commands, which only define and enforce the report format.
 _Avoid_: engine (alone), server
 
 **Command**:
-Anything `rpt <name>` runs: a built-in or a plugin. Most are a noun (`finding`, `page`, `scope`, `evidence`, `config`) taking an action (`get`, `add`, `remove`, `set`, `unset`).
+Anything `report <name>` runs: a built-in or a plugin. Most are a noun (`finding`, `page`, `scope`, `evidence`, `config`) taking an action (`get`, `add`, `remove`, `set`, `unset`).
 _Avoid_: verb, module, subcommand (that is the action)
 
 **Plugin**:
-A separate `rpt-<command>` program, in any language, that follows the plugin protocol and does anything beyond the format: parsing, rendering, knowledge base, detection. A backend it runs knows nothing of rpt.
+A separate `report-<command>` program, in any language, that follows the plugin protocol and does anything beyond the format: parsing, rendering, knowledge base, detection. A backend it runs knows nothing of report.
 _Avoid_: extension, addon, module
 
 **Stock plugin**:
-A plugin shipped in rpt-plugins. It reads the report only through the core and never parses report files itself.
+A plugin shipped in report-plugins. It reads the report only through the core and never parses report files itself.
 _Avoid_: official plugin, built-in plugin (built-ins are commands)
 
 **Community plugin**:
@@ -107,7 +107,7 @@ _Avoid_: private plugin, custom plugin
 
 **Checker**:
 A plugin that emits problems under its own rule names, located at file lines the core gives it.
-_Avoid_: linter, validator (that is `rpt validate`)
+_Avoid_: linter, validator (that is `report validate`)
 
 **Finding lines**:
 Where a finding sits on disk, as the core reports it: its file's absolute path, and the lines its frontmatter keys and sections are on.

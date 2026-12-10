@@ -5,14 +5,14 @@ import (
 	"slices"
 )
 
-// The versions this rpt reads and writes.
+// The versions this report reads and writes.
 const (
 	SchemaVersion = 3 // the report kind's own schema version
 	FormatVersion = 2 // the report format
 )
 
-// SchemaVersions maps each kind this rpt's built-ins may newly produce to
-// its current schema version. The shared base kinds are version 1; rpt's
+// SchemaVersions maps each kind this report's built-ins may newly produce to
+// its current schema version. The shared base kinds are version 1; report's
 // own kinds are version 3. Forwarded records and extension output are not
 // advertised.
 var SchemaVersions = map[string]int{

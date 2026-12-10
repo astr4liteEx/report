@@ -27,7 +27,7 @@ func TestSetHeadingRewritesFindings(t *testing.T) {
 	}
 	mustSave(t, m)
 	if got := readDisk(t, m, ConfigFile); strings.Contains(got, "sections") {
-		t.Errorf("rpt.yaml:\n%s", got)
+		t.Errorf("report.yaml:\n%s", got)
 	}
 }
 
@@ -67,8 +67,8 @@ func TestPluginConfig(t *testing.T) {
 		t.Fatal(err)
 	}
 	mustSave(t, m)
-	if got := readDisk(t, m, ConfigFile); got != "# Fixture report for rpt's tests.\nformat: 2\nseverities: [critical, high, medium, low, info]\n" {
-		t.Errorf("rpt.yaml:\n%s", got)
+	if got := readDisk(t, m, ConfigFile); got != "# Fixture report for report's tests.\nformat: 2\nseverities: [critical, high, medium, low, info]\n" {
+		t.Errorf("report.yaml:\n%s", got)
 	}
 	for _, bad := range [][]string{{"format", "3"}, {"rules.x", "loud"}, {"colour", "red"}} {
 		if _, err := m.SetConfig(bad[0], bad[1:], nil, false); !isRefusal(err) {

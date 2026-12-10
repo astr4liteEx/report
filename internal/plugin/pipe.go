@@ -7,15 +7,15 @@ import (
 	"os/signal"
 )
 
-// Pipe runs the plugin as a child of rpt, with stdin and stderr given to
+// Pipe runs the plugin as a child of report, with stdin and stderr given to
 // it and its stdout handed to read. It returns the plugin's exit code once
 // read has returned and the plugin has ended; a plugin killed by a signal
 // gives 128 and the signal's number, as a shell does.
 //
-// The plugin stays in rpt's process group, the terminal's foreground one,
+// The plugin stays in report's process group, the terminal's foreground one,
 // so Ctrl-C at the terminal reaches it directly and it can still read
-// /dev/tty. rpt ignores that interrupt while it waits, and hands on a
-// termination signal sent to rpt alone.
+// /dev/tty. report ignores that interrupt while it waits, and hands on a
+// termination signal sent to report alone.
 func Pipe(p Plugin, args, env []string, stdin io.Reader, stderr io.Writer, read func(io.Reader)) (int, error) {
 	cmd := exec.Command(p.Path, args...)
 	cmd.Env, cmd.Stdin, cmd.Stderr = env, stdin, stderr

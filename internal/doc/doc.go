@@ -1,5 +1,5 @@
 // Package doc reads and edits the files a report is made of: markdown
-// with YAML frontmatter (findings and pages) and plain YAML (rpt.yaml).
+// with YAML frontmatter (findings and pages) and plain YAML (report.yaml).
 //
 // Edits keep every byte they don't change, and every edit is verified:
 // the file is parsed again and must mean exactly what the edit intended,
@@ -38,7 +38,7 @@ func (e *Error) Error() string {
 	return e.Msg
 }
 
-// ErrUnsafe is an edit rpt can't make without changing something else in
+// ErrUnsafe is an edit report can't make without changing something else in
 // the file. The file needs editing by hand.
 var ErrUnsafe = errors.New("can't make this edit without changing something else in the file; edit it by hand")
 
@@ -62,7 +62,7 @@ func Parse(src []byte) (*Doc, error) {
 	return nil, &Error{Line: 1, Msg: "unterminated frontmatter: no closing --- line"}
 }
 
-// ParseYAML reads a plain YAML file, such as rpt.yaml: a Doc with no body.
+// ParseYAML reads a plain YAML file, such as report.yaml: a Doc with no body.
 func ParseYAML(src []byte) (*Doc, error) {
 	d := &Doc{crlf: bytes.Contains(src, []byte("\r\n")), bare: true, head: lf(src)}
 	return d, d.parseHead()

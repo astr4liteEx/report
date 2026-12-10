@@ -21,7 +21,7 @@ func loadCases(t *testing.T, file string, v any) {
 	t.Helper()
 	b, err := os.ReadFile("../testdata/sdk/" + file)
 	if errors.Is(err, fs.ErrNotExist) {
-		t.Skip("needs the rpt repository's testdata/sdk folder")
+		t.Skip("needs the report repository's testdata/sdk folder")
 	}
 	if err != nil {
 		t.Fatal(err)

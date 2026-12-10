@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/astr4liteEx/rpt/sdk"
+	"github.com/astr4liteEx/report/sdk"
 )
 
 // scope.csv cells are text. An x- column keeps a string as it is, but a

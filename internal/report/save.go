@@ -13,12 +13,12 @@ import (
 	"strconv"
 )
 
-// Files rpt keeps in the report root while saving. They are hidden, so
+// Files report keeps in the report root while saving. They are hidden, so
 // nothing else reads them as report files.
 const (
-	lockFile    = ".rpt-lock"
-	journalFile = ".rpt-journal"
-	stagingDir  = ".rpt-staging"
+	lockFile    = ".report-lock"
+	journalFile = ".report-journal"
+	stagingDir  = ".report-staging"
 )
 
 // A ConflictError is a file someone else changed after this command read
@@ -26,7 +26,7 @@ const (
 type ConflictError struct{ Path string }
 
 func (e *ConflictError) Error() string {
-	return fmt.Sprintf("%s changed while rpt was working; nothing was written, run the command again", e.Path)
+	return fmt.Sprintf("%s changed while report was working; nothing was written, run the command again", e.Path)
 }
 
 // remove marks the file at rel for removal.
@@ -72,7 +72,7 @@ type op struct {
 
 // Save writes the changes, all or none. It locks the report, checks that
 // nothing the command read has changed since, stages every new file, and
-// records the steps in a journal before taking them: if rpt stops partway,
+// records the steps in a journal before taking them: if report stops partway,
 // the next Load finishes the job. With dryRun it only checks.
 func (m *Model) Save(dryRun bool) error {
 	changed := m.Changed()
@@ -100,7 +100,7 @@ func (m *Model) Save(dryRun bool) error {
 		return err
 	}
 	if err := m.replay(ops); err != nil {
-		return fmt.Errorf("save stopped partway; the next rpt command finishes it: %w", err)
+		return fmt.Errorf("save stopped partway; the next report command finishes it: %w", err)
 	}
 	for _, rel := range changed {
 		f := m.files[rel]
@@ -208,7 +208,7 @@ func (m *Model) writeStaged(tmp, rel string, f *file) error {
 }
 
 // writeJournal records the steps durably: once it is in place, the save
-// will finish even if rpt stops.
+// will finish even if report stops.
 func (m *Model) writeJournal(ops []op) error {
 	b, err := json.Marshal(ops)
 	if err != nil {

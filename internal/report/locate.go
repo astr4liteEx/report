@@ -10,14 +10,14 @@ import (
 )
 
 // ErrNoReport is no report named and none around the working directory.
-var ErrNoReport = errors.New("no report: pass --report, set RPT_REPORT_DIR, or run inside a folder with " + ConfigFile)
+var ErrNoReport = errors.New("no report: pass --report, set REPORT_REPORT_DIR, or run inside a folder with " + ConfigFile)
 
 // Where is how the caller says which report: the --report flag, the
-// RPT_REPORT_DIR variable and the working directory.
+// REPORT_REPORT_DIR variable and the working directory.
 type Where struct{ Flag, Env, Cwd string }
 
 // Root finds the report folder: Flag, else Env, else the nearest folder
-// at or above Cwd that holds rpt.yaml.
+// at or above Cwd that holds report.yaml.
 func Root(w Where) (string, error) {
 	if w.Flag != "" {
 		return w.Flag, nil
@@ -37,7 +37,7 @@ func Root(w Where) (string, error) {
 	}
 }
 
-// isReport reports whether dir holds rpt.yaml, a regular file or a link
+// isReport reports whether dir holds report.yaml, a regular file or a link
 // to one.
 func isReport(dir string) bool {
 	info, err := os.Stat(filepath.Join(dir, ConfigFile))

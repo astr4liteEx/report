@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// roundTrip decodes line into a fresh T and re-encodes it the way every rpt
+// roundTrip decodes line into a fresh T and re-encodes it the way every report
 // writer does.
 func roundTrip[T any](t *testing.T, line string) string {
 	t.Helper()

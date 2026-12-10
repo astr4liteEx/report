@@ -61,7 +61,7 @@ func findingScope(m map[string]any) string {
 	return strings.Join(ids, ",")
 }
 
-// commandSource is where a command comes from, and whether this rpt can
+// commandSource is where a command comes from, and whether this report can
 // run it as it asks.
 func commandSource(m map[string]any) string {
 	src, _ := m["source"].(string)

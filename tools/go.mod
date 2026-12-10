@@ -1,7 +1,7 @@
-// Module tools pins the checks rpt's CI runs. It is separate from the rpt
-// module so Go plugins that import rpt's sdk never inherit these
+// Module tools pins the checks report's CI runs. It is separate from the report
+// module so Go plugins that import report's sdk never inherit these
 // requirements. Run the checks with scripts/check.sh.
-module github.com/astr4liteEx/rpt/tools
+module github.com/astr4liteEx/report/tools
 
 go 1.27.0
 

@@ -96,7 +96,7 @@ func (c *checker) config() {
 	}
 	at := func(key string) int { return cfg.KeyLine(key) }
 	if cfg.Format != 2 {
-		c.add(ConfigFile, at("format"), "config", "format is %d; rpt reads format 2", cfg.Format)
+		c.add(ConfigFile, at("format"), "config", "format is %d; report reads format 2", cfg.Format)
 	}
 	if len(cfg.Severities) == 0 {
 		c.add(ConfigFile, at("severities"), "config", "severities is empty")
@@ -138,7 +138,7 @@ func (c *checker) config() {
 		}
 	}
 	for _, k := range cfg.Unknown {
-		c.add(ConfigFile, at(k), "configUnknownKey", "%s isn't a key rpt knows; plugins keep settings under x-<plugin>", k)
+		c.add(ConfigFile, at(k), "configUnknownKey", "%s isn't a key report knows; plugins keep settings under x-<plugin>", k)
 	}
 }
 
@@ -196,7 +196,7 @@ func (c *checker) finding(d *Doc) {
 	}
 	for _, t := range d.Targets {
 		if t.Scope == "" {
-			c.add(d.Path, t.Line, "targets", "a target has no scope ID: run rpt scope match")
+			c.add(d.Path, t.Line, "targets", "a target has no scope ID: run report scope match")
 			continue
 		}
 		if c.m.Scope.Err != nil {

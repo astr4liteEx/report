@@ -16,30 +16,30 @@ import (
 	"testing"
 	"time"
 
-	"github.com/astr4liteEx/rpt/sdk"
+	"github.com/astr4liteEx/report/sdk"
 )
 
-// rptBin is rpt built for these tests, so Call and Settings have
-// something to call. It is empty outside the rpt repository (the SDK
+// rptBin is report built for these tests, so Call and Settings have
+// something to call. It is empty outside the report repository (the SDK
 // module on its own), and the tests that need it skip.
 var rptBin string
 
 func TestMain(m *testing.M) {
-	if _, err := os.Stat("../cmd/rpt"); err != nil {
+	if _, err := os.Stat("../cmd/report"); err != nil {
 		os.Exit(m.Run())
 	}
 	dir, err := os.MkdirTemp("", "sdk-test")
 	if err != nil {
 		panic(err)
 	}
-	rptBin = filepath.Join(dir, "rpt")
-	// rpt is another module: build it from its own folder, where go.work
+	rptBin = filepath.Join(dir, "report")
+	// report is another module: build it from its own folder, where go.work
 	// points it at this SDK.
-	build := exec.Command("go", "-C", "..", "build", "-o", rptBin, "./cmd/rpt")
+	build := exec.Command("go", "-C", "..", "build", "-o", rptBin, "./cmd/report")
 	build.Env = append(os.Environ(), "GOWORK=") // the repository's go.work, even under GOWORK=off
 	if out, err := build.CombinedOutput(); err != nil {
 		os.RemoveAll(dir)
-		panic(fmt.Sprintf("build rpt: %v\n%s", err, out))
+		panic(fmt.Sprintf("build report: %v\n%s", err, out))
 	}
 	code := m.Run()
 	os.RemoveAll(dir)
@@ -55,7 +55,7 @@ var worked bool
 var tagPlugin = sdk.Plugin{
 	Description: sdk.Description{
 		Summary:  "Tag findings with a label",
-		Usage:    "rpt tag < findings.jsonl",
+		Usage:    "report tag < findings.jsonl",
 		Input:    "records",
 		Output:   "records",
 		Roles:    []string{sdk.RoleFilter},
@@ -71,19 +71,19 @@ var tagPlugin = sdk.Plugin{
 			Label string `json:"label"`
 		}{Label: "triaged"}
 		if err := sdk.Settings("tag", &settings); err != nil {
-			fmt.Fprintln(stderr, "rpt-tag:", err)
+			fmt.Fprintln(stderr, "report-tag:", err)
 			return 1
 		}
 		upstreamError := false
 		for rec, err := range sdk.Records(stdin) {
 			if err != nil {
-				fmt.Fprintln(stderr, "rpt-tag:", err)
+				fmt.Fprintln(stderr, "report-tag:", err)
 				return 1
 			}
 			raw := rec.Raw
 			if rec.Kind == "finding" {
 				if raw, err = sdk.SetMember(raw, "x-tag-label", settings.Label); err != nil {
-					fmt.Fprintln(stderr, "rpt-tag:", err)
+					fmt.Fprintln(stderr, "report-tag:", err)
 					return 1
 				}
 			}
@@ -100,7 +100,7 @@ var tagPlugin = sdk.Plugin{
 		}
 		res, err := sdk.Call(context.Background(), nil, "scope", "get")
 		if err != nil || res.Code != 0 {
-			fmt.Fprintln(stderr, "rpt-tag:", err, res.Stderr)
+			fmt.Fprintln(stderr, "report-tag:", err, res.Stderr)
 			return 1
 		}
 		sdk.Emit(stdout, sdk.Problem{Kind: "problem", Path: ".", Rule: "tag", Level: sdk.Warning,
@@ -109,18 +109,18 @@ var tagPlugin = sdk.Plugin{
 	},
 }
 
-// report copies the fixture and points the plugin at it, as rpt would.
+// report copies the fixture and points the plugin at it, as report would.
 func report(t *testing.T) string {
 	t.Helper()
 	if rptBin == "" {
-		t.Skip("needs the rpt repository")
+		t.Skip("needs the report repository")
 	}
 	dir := filepath.Join(t.TempDir(), "r")
 	if err := os.CopyFS(dir, os.DirFS("../testdata/fixture")); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("RPT_BIN", rptBin)
-	t.Setenv("RPT_REPORT_DIR", dir)
+	t.Setenv("REPORT_BIN", rptBin)
+	t.Setenv("REPORT_REPORT_DIR", dir)
 	return dir
 }
 
@@ -160,10 +160,10 @@ func TestRunAnswersWithoutWork(t *testing.T) {
 		args []string
 		want string
 	}{
-		{[]string{"--help"}, "Usage: rpt tag < findings.jsonl\n\nTag findings with a label\n"},
+		{[]string{"--help"}, "Usage: report tag < findings.jsonl\n\nTag findings with a label\n"},
 		{[]string{"__complete", "F-001", "--l"}, "--label\tthe label to set\n:4\n"},
 		{[]string{"__completeNoDesc", ""}, "--label\n:4\n"},
-		{[]string{"--describe"}, `{"summary":"Tag findings with a label","usage":"rpt tag < findings.jsonl","input":"records","output":"records","roles":["filter"],"schemas":{"finding":{"x-tag-label":{"type":"string"}}},"requires":{"schema_versions":{"finding":{"min":3,"max":3}}}}` + "\n"},
+		{[]string{"--describe"}, `{"summary":"Tag findings with a label","usage":"report tag < findings.jsonl","input":"records","output":"records","roles":["filter"],"schemas":{"finding":{"x-tag-label":{"type":"string"}}},"requires":{"schema_versions":{"finding":{"min":3,"max":3}}}}` + "\n"},
 	} {
 		code, out, _ := run(t, "", tt.args...)
 		if code != 0 || out != tt.want || worked {
@@ -209,10 +209,10 @@ func TestNullSettingsKeepTheDefaults(t *testing.T) {
 	}
 }
 
-// standIn writes a shell script to stand in for rpt, and returns its path.
+// standIn writes a shell script to stand in for report, and returns its path.
 func standIn(t *testing.T, body string) string {
 	t.Helper()
-	p := filepath.Join(t.TempDir(), "rpt")
+	p := filepath.Join(t.TempDir(), "report")
 	if err := os.WriteFile(p, []byte("#!/bin/sh\n"+body+"\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}

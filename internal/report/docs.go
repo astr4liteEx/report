@@ -8,7 +8,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/astr4liteEx/rpt/internal/doc"
+	"github.com/astr4liteEx/report/internal/doc"
 )
 
 // A Doc is a finding or a page.
@@ -22,7 +22,7 @@ type Doc struct {
 
 	ID, Title string
 	Evidence  []string // as written, relative to the file's folder
-	// Extra are the frontmatter keys rpt doesn't define, in file order.
+	// Extra are the frontmatter keys report doesn't define, in file order.
 	Extra []doc.Entry
 
 	// Findings only.
@@ -74,7 +74,7 @@ func parseDoc(k *Kind, rel string, src []byte, cfg *Config) *Doc {
 	for _, e := range s.Entries() {
 		key, val := e.Key.Value, e.Value
 		if slices.Contains(k.Reserved, key) {
-			return fail(line(e.Key), fmt.Errorf("the key %q is reserved: rpt sets it on %s records", key, k.Name))
+			return fail(line(e.Key), fmt.Errorf("the key %q is reserved: report sets it on %s records", key, k.Name))
 		}
 		var err error
 		switch {

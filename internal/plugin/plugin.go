@@ -1,4 +1,4 @@
-// Package plugin finds, describes and runs rpt-<name> executables on
+// Package plugin finds, describes and runs report-<name> executables on
 // PATH, and checks the x- names in a report against the schemas plugins
 // declare for them.
 package plugin
@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-// A Plugin is an rpt-<name> executable.
+// A Plugin is an report-<name> executable.
 type Plugin struct{ Name, Path string }
 
 var nameRE = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
@@ -21,7 +21,7 @@ var nameRE = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
 // digits and dashes. Anything else, a / above all, is never looked up.
 func ValidName(name string) bool { return nameRE.MatchString(name) }
 
-// ErrNotFound is a plugin name with no rpt-<name> on PATH.
+// ErrNotFound is a plugin name with no report-<name> on PATH.
 var ErrNotFound = errors.New("no such plugin")
 
 // Discover lists the plugins on pathList (a PATH value), sorted by name.
@@ -36,7 +36,7 @@ func Discover(pathList string) []Plugin {
 			continue
 		}
 		for _, e := range ents {
-			name, ok := strings.CutPrefix(strings.TrimSuffix(e.Name(), ".exe"), "rpt-")
+			name, ok := strings.CutPrefix(strings.TrimSuffix(e.Name(), ".exe"), "report-")
 			if !ok || !ValidName(name) || seen[name] {
 				continue
 			}
@@ -57,7 +57,7 @@ func Lookup(pathList, name string) (Plugin, error) {
 		return Plugin{}, ErrNotFound
 	}
 	for _, dir := range dirs(pathList) {
-		for _, file := range []string{"rpt-" + name, "rpt-" + name + ".exe"} {
+		for _, file := range []string{"report-" + name, "report-" + name + ".exe"} {
 			if p := filepath.Join(dir, file); executable(p) {
 				return Plugin{name, p}, nil
 			}
@@ -81,25 +81,25 @@ func executable(p string) bool {
 	return err == nil && info.Mode().IsRegular() && (info.Mode().Perm()&0o111 != 0 || filepath.Ext(p) == ".exe")
 }
 
-// Env is environ with what plugins may read set: RPT_BIN (self, so a
-// plugin calls back into the same rpt) and, when reportDir isn't empty,
-// RPT_REPORT_DIR. Versions are advertised by `rpt version --json`, not a
+// Env is environ with what plugins may read set: REPORT_BIN (self, so a
+// plugin calls back into the same report) and, when reportDir isn't empty,
+// REPORT_REPORT_DIR. Versions are advertised by `report version --json`, not a
 // legacy tool-wide environment variable.
 func Env(environ []string, reportDir, self string) []string {
-	set := map[string]string{"RPT_BIN": self}
+	set := map[string]string{"REPORT_BIN": self}
 	if reportDir != "" {
 		if abs, err := filepath.Abs(reportDir); err == nil {
-			set["RPT_REPORT_DIR"] = abs
+			set["REPORT_REPORT_DIR"] = abs
 		}
 	}
 	var out []string
 	for _, kv := range environ {
 		k, _, _ := strings.Cut(kv, "=")
-		if k != "RPT_BIN" && k != "RPT_SCHEMA_VERSION" && k != "RPT_REPORT_DIR" {
+		if k != "REPORT_BIN" && k != "REPORT_SCHEMA_VERSION" && k != "REPORT_REPORT_DIR" {
 			out = append(out, kv)
 		}
 	}
-	for _, k := range []string{"RPT_BIN", "RPT_REPORT_DIR"} {
+	for _, k := range []string{"REPORT_BIN", "REPORT_REPORT_DIR"} {
 		if v := set[k]; v != "" {
 			out = append(out, k+"="+v)
 		}

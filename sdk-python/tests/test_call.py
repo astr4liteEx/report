@@ -1,4 +1,4 @@
-"""call against shell scripts standing in for rpt: how it's started, and what outlives it."""
+"""call against shell scripts standing in for report: how it's started, and what outlives it."""
 
 from __future__ import annotations
 
@@ -9,11 +9,11 @@ import time
 import unittest
 from pathlib import Path
 
-import rpt_sdk as sdk
+import report_sdk as sdk
 
 
 def stand_in(dir: Path, body: str) -> Path:
-    p = dir / "rpt"
+    p = dir / "report"
     p.write_text(f"#!/bin/sh\n{body}\n")
     p.chmod(0o755)
     return p
@@ -42,7 +42,7 @@ class Call(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.dir = Path(tmp.name)
 
-    def test_runs_the_rpt_it_is_given(self) -> None:
+    def test_runs_the_report_it_is_given(self) -> None:
         bin = stand_in(
             self.dir, """printf '{"kind":"x-env","dir":"%s","x":"%s","home":"%s"}\\n' "$(pwd)" "$X" "${HOME-unset}" """
         )
@@ -53,7 +53,7 @@ class Call(unittest.TestCase):
             [r.json() for r in res.records], [{"kind": "x-env", "dir": str(work), "x": "1", "home": "unset"}]
         )
 
-    def test_process_group_kills_what_rpt_started(self) -> None:
+    def test_process_group_kills_what_report_started(self) -> None:
         pids = self.dir / "pid"
         bin = stand_in(self.dir, f"sleep 30 &\necho $! > {pids}\nwait")
         start = time.monotonic()
@@ -67,7 +67,7 @@ class Call(unittest.TestCase):
             time.sleep(0.01)
         self.assertFalse(alive(pid), "the plugin's child outlived the call")
 
-    def test_returns_when_something_rpt_started_holds_the_pipes(self) -> None:
+    def test_returns_when_something_report_started_holds_the_pipes(self) -> None:
         pids = self.dir / "pid"
         bin = stand_in(self.dir, f'sleep 30 &\necho $! > {pids}\necho \'{{"kind":"x"}}\'')
         start = time.monotonic()

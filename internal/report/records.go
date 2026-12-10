@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/astr4liteEx/rpt/sdk"
+	"github.com/astr4liteEx/report/sdk"
 )
 
 // StreamPath is the path of problems in records read from a stream.
@@ -29,7 +29,7 @@ type claim struct {
 
 // CheckRecords checks records as if they were written to the report: a
 // finding, page or scope row with an ID the report has replaces it, one
-// without is added, and a config record replaces rpt.yaml. They are
+// without is added, and a config record replaces report.yaml. They are
 // checked together, so a finding may cite a scope row added in the same
 // stream.
 //

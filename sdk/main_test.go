@@ -11,7 +11,7 @@ import (
 func TestRun(t *testing.T) {
 	var gotArgs []string
 	p := Plugin{
-		Description: Description{Summary: "Parse things", Usage: "rpt parse < in", Version: "1.2.3", Input: "xml/nessus", Output: "records", Roles: []string{RoleFilter, RoleChecker}},
+		Description: Description{Summary: "Parse things", Usage: "report parse < in", Version: "1.2.3", Input: "xml/nessus", Output: "records", Roles: []string{RoleFilter, RoleChecker}},
 		Run: func(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			gotArgs = args
 			in, _ := io.ReadAll(stdin)
@@ -28,7 +28,7 @@ func TestRun(t *testing.T) {
 		wantRun         bool
 	}{
 		{name: "--describe is answered by the sdk", args: []string{"--describe"},
-			wantOut: `{"summary":"Parse things","usage":"rpt parse < in","version":"1.2.3","input":"xml/nessus","output":"records","roles":["filter","checker"]}` + "\n"},
+			wantOut: `{"summary":"Parse things","usage":"report parse < in","version":"1.2.3","input":"xml/nessus","output":"records","roles":["filter","checker"]}` + "\n"},
 		{name: "anything else runs the plugin", args: []string{"a b", "", "--describe", "ü"}, wantCode: 3,
 			wantOut: "IN\n", wantEr: "note\n", wantRun: true},
 	}
@@ -48,12 +48,12 @@ func TestRun(t *testing.T) {
 }
 
 func TestBin(t *testing.T) {
-	t.Setenv("RPT_BIN", "/opt/rpt/bin/rpt")
-	if got := Bin(); got != "/opt/rpt/bin/rpt" {
+	t.Setenv("REPORT_BIN", "/opt/report/bin/report")
+	if got := Bin(); got != "/opt/report/bin/report" {
 		t.Errorf("dispatched: Bin() = %q", got)
 	}
-	t.Setenv("RPT_BIN", "")
-	if got := Bin(); got != "rpt" {
-		t.Errorf("run directly: Bin() = %q, want rpt from PATH", got)
+	t.Setenv("REPORT_BIN", "")
+	if got := Bin(); got != "report" {
+		t.Errorf("run directly: Bin() = %q, want report from PATH", got)
 	}
 }

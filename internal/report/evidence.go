@@ -17,7 +17,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/astr4liteEx/rpt/internal/doc"
+	"github.com/astr4liteEx/report/internal/doc"
 )
 
 // A Ref is one reference a finding or page makes to a file: an entry in
@@ -40,7 +40,7 @@ func isFileRef(dest string) bool {
 }
 
 // Refs lists the references d makes, the list first, then the links in
-// its text in order. Links rpt can't place are returned as errors.
+// its text in order. Links report can't place are returned as errors.
 func (m *Model) Refs(d *Doc) ([]Ref, []error) {
 	if d.Err != nil {
 		return nil, nil
@@ -287,7 +287,7 @@ func (m *Model) target(d *Doc, ref string) (string, error) {
 	return rel, nil
 }
 
-// placeable refuses when a link rpt can't place in d names rel: it
+// placeable refuses when a link report can't place in d names rel: it
 // couldn't be rewritten with the others.
 func (m *Model) placeable(d *Doc, rel string) error {
 	_, errs := d.src.Links()
@@ -482,7 +482,7 @@ func (m *Model) Orphans() ([]string, error) {
 			for _, r := range refs {
 				used[r.Path] = true
 			}
-			// A link rpt can't place still names its file.
+			// A link report can't place still names its file.
 			_, errs := d.src.Links()
 			for _, err := range errs {
 				var u *doc.UnplacedError

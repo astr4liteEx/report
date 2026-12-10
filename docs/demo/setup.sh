@@ -1,29 +1,29 @@
 #!/usr/bin/env bash
 # setup.sh rebuilds the scratch data the README demo tapes record against,
-# in /tmp/rpt-demo (wiped first, so each recording starts the same). Run it
+# in /tmp/report-demo (wiped first, so each recording starts the same). Run it
 # from anywhere before each `vhs docs/demo/<name>.tape`. Nothing outside
-# /tmp/rpt-demo is touched. Needs go and jq.
+# /tmp/report-demo is touched. Needs go and jq.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-demo=/tmp/rpt-demo
+demo=/tmp/report-demo
 rm -rf "$demo"
 mkdir -p "$demo/bin" "$demo/start" "$demo/validate" "$demo/pipeline"
 
-CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$demo/bin/rpt" ./cmd/rpt
-rpt=$demo/bin/rpt
+CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$demo/bin/report" ./cmd/report
+report=$demo/bin/report
 
-# rpt-parse-scan stands in for a scanner importer plugin: it turns a
+# report-parse-scan stands in for a scanner importer plugin: it turns a
 # host,port,severity,title CSV into finding records with a target host;
-# rpt scope match attributes each to a scope row.
-cat > "$demo/bin/rpt-parse-scan" <<'EOF'
+# report scope match attributes each to a scope row.
+cat > "$demo/bin/report-parse-scan" <<'EOF'
 #!/usr/bin/env bash
 if [ "${1-}" = --describe ]; then
-	echo '{"summary":"Import a scanner CSV export as finding records","usage":"rpt parse-scan < scan.csv","input":"csv/scan","output":"records"}'
+	echo '{"summary":"Import a scanner CSV export as finding records","usage":"report parse-scan < scan.csv","input":"csv/scan","output":"records"}'
 	exit 0
 fi
 if [ "${1-}" = --help ]; then
-	printf 'Usage: rpt parse-scan < scan.csv\n\nImport a scanner CSV export (host,port,severity,title) as finding records.\nEach target has a host and no scope: pipe it through rpt scope match.\n'
+	printf 'Usage: report parse-scan < scan.csv\n\nImport a scanner CSV export (host,port,severity,title) as finding records.\nEach target has a host and no scope: pipe it through report scope match.\n'
 	exit 0
 fi
 tail -n +2 | while IFS=, read -r host port sev title; do
@@ -32,7 +32,7 @@ tail -n +2 | while IFS=, read -r host port sev title; do
 		  sections:{description:"Reported by the scanner.",remediation:"See the vendor advisory.",poc:"Scanner output."}}'
 done
 EOF
-chmod +x "$demo/bin/rpt-parse-scan"
+chmod +x "$demo/bin/report-parse-scan"
 
 # finding TITLE SEVERITY TARGETS DESCRIPTION REMEDIATION POC
 finding() {
@@ -57,14 +57,14 @@ findings > "$demo/start/findings.jsonl"
 
 # validate: a report with one planted problem, F-002 citing a scope row
 # that doesn't exist.
-"$rpt" new "$demo/validate/acme-external"
+"$report" new "$demo/validate/acme-external"
 printf '%s\n' "$scope_rows" >> "$demo/validate/acme-external/scope.csv"
-findings | "$rpt" finding add --report "$demo/validate/acme-external" > /dev/null
-"$rpt" finding set --report "$demo/validate/acme-external" F-002 targets S-99 > /dev/null
+findings | "$report" finding add --report "$demo/validate/acme-external" > /dev/null
+"$report" finding set --report "$demo/validate/acme-external" F-002 targets S-99 > /dev/null
 
 # pipeline: a report with scope and no findings, and a scan export beside it
 # (one host, 192.168.9.9, is out of scope).
-"$rpt" new "$demo/pipeline/acme-external"
+"$report" new "$demo/pipeline/acme-external"
 printf '%s\n' "$scope_rows" >> "$demo/pipeline/acme-external/scope.csv"
 cat > "$demo/pipeline/scan.csv" <<'EOF'
 host,port,severity,title

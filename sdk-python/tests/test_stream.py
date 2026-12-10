@@ -5,7 +5,7 @@ from __future__ import annotations
 import io
 import unittest
 
-import rpt_sdk as sdk
+import report_sdk as sdk
 
 
 class LongLines(unittest.TestCase):
@@ -81,7 +81,7 @@ class Typed(unittest.TestCase):
 def load_tests(loader: unittest.TestLoader, tests: unittest.TestSuite, pattern: str | None) -> unittest.TestSuite:
     import doctest
 
-    from rpt_sdk import _member
+    from report_sdk import _member
 
     tests.addTests(doctest.DocTestSuite(_member))
     return tests

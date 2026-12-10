@@ -6,7 +6,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/astr4liteEx/rpt/internal/doc"
+	"github.com/astr4liteEx/report/internal/doc"
 )
 
 // A Rename carries findings from an old severity or custom section name
@@ -19,7 +19,7 @@ type ConfigChange struct{ Rewrote []*Doc }
 // listKeys are the config keys that hold a list of names.
 var listKeys = []string{"severities", "required_sections", "pages", "required_pages"}
 
-// SetConfig sets one value of rpt.yaml: format, a list key (several
+// SetConfig sets one value of report.yaml: format, a list key (several
 // values, each taken as text), sections.<fixed key> (that section's
 // heading), rules.<rule> (error or warning), or x-<plugin>.<key> at any
 // depth (YAML). Renames carry findings along a severity or custom section
@@ -36,7 +36,7 @@ func (m *Model) SetConfig(key string, values []string, renames []Rename, force b
 	switch {
 	case key == "format":
 		if len(values) != 1 || values[0] != "2" {
-			return ConfigChange{}, refuse(ConfigFile, "format 2 is the only one rpt reads")
+			return ConfigChange{}, refuse(ConfigFile, "format 2 is the only one report reads")
 		}
 		return ConfigChange{}, m.editConfig(func(s *doc.Doc) error {
 			return s.Set(&yaml.Node{Kind: yaml.ScalarNode, Tag: "!!int", Value: "2"}, "format")
@@ -60,7 +60,7 @@ func (m *Model) SetConfig(key string, values []string, renames []Rename, force b
 		}
 		return ConfigChange{}, m.editConfig(func(s *doc.Doc) error { return s.Set(v, path...) })
 	}
-	return ConfigChange{}, refuse(ConfigFile, "%s is not a key rpt sets: format, severities, required_sections, sections.<key>, pages, required_pages, rules.<rule> or x-<plugin>.<key>", key)
+	return ConfigChange{}, refuse(ConfigFile, "%s is not a key report sets: format, severities, required_sections, sections.<key>, pages, required_pages, rules.<rule> or x-<plugin>.<key>", key)
 }
 
 // setList sets a list key, carrying findings along renames.
@@ -202,7 +202,7 @@ func (m *Model) retitle(want map[string]string, change func(*doc.Doc) error) (Co
 	return ch, nil
 }
 
-// UnsetConfig removes keys from rpt.yaml, all or none: a top-level key
+// UnsetConfig removes keys from report.yaml, all or none: a top-level key
 // (severities, required_sections and sections go back to their defaults),
 // sections.<key>, rules.<rule>, or x-<plugin>.<key> (the plugin's section
 // goes when it empties). format can't be removed. Going back to the

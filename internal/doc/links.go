@@ -31,7 +31,7 @@ type Link struct {
 	Line       int // body line of Start, 1-based
 }
 
-// An UnplacedError is a link markdown sees but rpt can't find exactly in
+// An UnplacedError is a link markdown sees but report can't find exactly in
 // the text, so it can't rewrite it.
 type UnplacedError struct {
 	Line int
@@ -43,7 +43,7 @@ func (e *UnplacedError) Error() string {
 }
 
 // Links lists every link, image and HTML src or href in the body, in
-// order. A link markdown sees but rpt can't place is an *UnplacedError,
+// order. A link markdown sees but report can't place is an *UnplacedError,
 // returned with the links it could place.
 func (d *Doc) Links() ([]Link, []error) { return links(d.body) }
 

@@ -39,7 +39,7 @@ type Row struct {
 	Rev                string
 }
 
-// reservedColumns are names rpt sets on scope records.
+// reservedColumns are names report sets on scope records.
 var reservedColumns = []string{"kind", "lines"}
 
 var bom = []byte("\xef\xbb\xbf")
@@ -70,7 +70,7 @@ func parseScope(src []byte, exists bool) *Scope {
 	}
 	for _, col := range reservedColumns {
 		if slices.Contains(header, col) {
-			return fail(1, fmt.Errorf("the column name %q is reserved: rpt sets it on scope records", col), "")
+			return fail(1, fmt.Errorf("the column name %q is reserved: report sets it on scope records", col), "")
 		}
 	}
 	s.Header, s.headerEnd = header, skip+int(cr.InputOffset())

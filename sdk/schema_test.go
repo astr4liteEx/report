@@ -99,7 +99,7 @@ func loadSchema(t *testing.T, file string, path []string, shared bool) objectSch
 	}
 	b, err := os.ReadFile(dir + file)
 	if errors.Is(err, fs.ErrNotExist) {
-		t.Skip("needs the rpt repository's schema folder")
+		t.Skip("needs the report repository's schema folder")
 	}
 	if err != nil {
 		t.Fatal(err)

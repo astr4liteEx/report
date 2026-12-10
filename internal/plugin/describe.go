@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/astr4liteEx/rpt/sdk"
+	"github.com/astr4liteEx/report/sdk"
 )
 
 // An Answer is what a plugin said to --describe, or why it said nothing.
@@ -80,7 +80,7 @@ func (d *Describer) Describe(ps []Plugin) map[string]Answer {
 }
 
 // ask runs one plugin's --describe. WaitDelay stops a child that keeps
-// stdout open from holding rpt past the deadline.
+// stdout open from holding report past the deadline.
 func (d *Describer) ask(bin string) (sdk.Description, error) {
 	timeout := d.Timeout
 	if timeout == 0 {

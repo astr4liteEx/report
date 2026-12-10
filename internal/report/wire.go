@@ -10,11 +10,11 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/astr4liteEx/rpt/internal/doc"
-	"github.com/astr4liteEx/rpt/sdk"
+	"github.com/astr4liteEx/report/internal/doc"
+	"github.com/astr4liteEx/report/sdk"
 )
 
-// This file is the one seam between the model and the records rpt reads
+// This file is the one seam between the model and the records report reads
 // and writes: every conversion between the two is here.
 
 // RecordOpts say what to add to a finding or page record.
@@ -169,7 +169,7 @@ func (m *Model) ScopeRecord(r *Row, lines bool) sdk.ScopeRow {
 }
 
 // ConfigRecord is the config in effect as a record, plugin sections in
-// Extra. It is the zero record when rpt.yaml doesn't parse.
+// Extra. It is the zero record when report.yaml doesn't parse.
 func (m *Model) ConfigRecord(lines bool) sdk.Config {
 	c := m.Config
 	if c.Err != nil {
@@ -303,7 +303,7 @@ func ScopeDraft(s sdk.ScopeRow) (Row, error) {
 	return r, nil
 }
 
-// ReplaceConfig writes c as rpt.yaml: its keys in the usual order, then
+// ReplaceConfig writes c as report.yaml: its keys in the usual order, then
 // its plugin sections by name. Findings keep their headings.
 func (m *Model) ReplaceConfig(c sdk.Config) error {
 	s, _ := doc.ParseYAML(nil)

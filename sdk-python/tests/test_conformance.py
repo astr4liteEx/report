@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-import rpt_sdk as sdk
+import report_sdk as sdk
 
 CASES = Path(__file__).resolve().parents[2] / "testdata" / "sdk"
 
@@ -30,7 +30,7 @@ TYPES: dict[str, type[sdk.Wire]] = {
 def load(name: str) -> Any:
     path = CASES / name
     if not path.exists():
-        raise unittest.SkipTest("needs the rpt repository's testdata/sdk folder")
+        raise unittest.SkipTest("needs the report repository's testdata/sdk folder")
     return json.loads(path.read_text(encoding="utf-8"))
 
 

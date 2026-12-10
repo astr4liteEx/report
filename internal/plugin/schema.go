@@ -15,9 +15,9 @@ import (
 	"golang.org/x/text/language"
 	"golang.org/x/text/message"
 
-	"github.com/astr4liteEx/rpt/internal/report"
-	"github.com/astr4liteEx/rpt/schema"
-	"github.com/astr4liteEx/rpt/sdk"
+	"github.com/astr4liteEx/report/internal/report"
+	"github.com/astr4liteEx/report/schema"
+	"github.com/astr4liteEx/report/sdk"
 )
 
 // Draft is the only JSON Schema draft a plugin may use.
@@ -25,7 +25,7 @@ const Draft = "https://json-schema.org/draft/2020-12/schema"
 
 // base is where a plugin's schemas are said to live. Nothing is fetched
 // from it: a relative $ref resolving here is refused.
-const base = "https://rpt.invalid/plugins/"
+const base = "https://report.invalid/plugins/"
 
 // Rule is the validate rule plugin schemas check.
 const Rule = "pluginSchema"
@@ -148,7 +148,7 @@ func Wanted(names []report.XName, installed []Plugin) []Plugin {
 	return out
 }
 
-// rptSchemas are rpt's own schemas by $id, decoded once.
+// rptSchemas are report's own schemas by $id, decoded once.
 var rptSchemas = sync.OnceValues(func() (map[string]any, error) {
 	out := map[string]any{}
 	err := fs.WalkDir(schema.Files, ".", func(p string, d fs.DirEntry, err error) error {

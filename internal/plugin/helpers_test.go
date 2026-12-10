@@ -3,7 +3,7 @@ package plugin
 import (
 	"encoding/json/v2"
 
-	"github.com/astr4liteEx/rpt/sdk"
+	"github.com/astr4liteEx/report/sdk"
 )
 
 func descWith(schemas string) sdk.Description {

@@ -4,23 +4,23 @@ Set Height 1000
 Source docs/demo/common.tape
 
 Hide
-Type "export PATH=/tmp/rpt-demo/bin:/usr/bin:/bin; PS1='$ '; cd /tmp/rpt-demo/validate/acme-external; clear"
+Type "export PATH=/tmp/report-demo/bin:/usr/bin:/bin; PS1='$ '; cd /tmp/report-demo/validate/acme-external; clear"
 Enter
 Show
 
-Type "rpt validate"
+Type "report validate"
 Sleep 300ms
 Enter
 Sleep 3s
-Type "rpt finding set F-002 targets S-14"
+Type "report finding set F-002 targets S-14"
 Sleep 300ms
 Enter
 Sleep 2s
-Type "rpt validate && echo clean"
+Type "report validate && echo clean"
 Sleep 300ms
 Enter
 Sleep 2s
-Type "rpt finding get F-002"
+Type "report finding get F-002"
 Sleep 300ms
 Enter
 Sleep 4s

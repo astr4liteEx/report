@@ -13,21 +13,21 @@ import (
 )
 
 // Description is what a plugin prints for --describe: one JSON object on
-// one line. rpt help shows it; the plugin's name comes from its file
-// name (rpt-parse-nuclei is the command parse-nuclei), not from here. Every
+// one line. report help shows it; the plugin's name comes from its file
+// name (report-parse-nuclei is the command parse-nuclei), not from here. Every
 // built-in answers --describe the same way.
 type Description struct {
 	Summary string `json:"summary"`          // one line: what the plugin does
-	Usage   string `json:"usage,omitzero"`   // one line, e.g. "rpt parse-nuclei < results.jsonl"
+	Usage   string `json:"usage,omitzero"`   // one line, e.g. "report parse-nuclei < results.jsonl"
 	Version string `json:"version,omitzero"` // the plugin's own version
 
 	// Input and Output name the data the plugin takes and gives: "records"
-	// for an rpt JSON Lines stream, otherwise "<format>" or
+	// for an report JSON Lines stream, otherwise "<format>" or
 	// "<format>/<tool>", such as "xml/nessus" or "pdf". Empty is "not said".
 	Input  string `json:"input,omitzero"`
 	Output string `json:"output,omitzero"`
 
-	// Roles names what the plugin is, so a tool on top of rpt can find,
+	// Roles names what the plugin is, so a tool on top of report can find,
 	// say, every checker: RoleSource, RoleFilter, RoleConverter,
 	// RoleChecker, RoleSink or RoleRenderer. A plugin can hold several;
 	// empty is "not said".
@@ -39,7 +39,7 @@ type Description struct {
 	Emits []string `json:"emits,omitzero"`
 
 	// Schemas are JSON Schemas (draft 2020-12) for the x- names the plugin
-	// owns, which rpt validate checks. Requires says which host output the
+	// owns, which report validate checks. Requires says which host output the
 	// plugin works with.
 	Schemas  *Schemas  `json:"schemas,omitzero"`
 	Requires *Requires `json:"requires,omitzero"`
@@ -67,7 +67,7 @@ func (d Description) RecordDescription() (record.Description, error) {
 // noun. A plugin named <command> owns x-<command> (its config section)
 // and the names starting x-<command>- (keys, columns and record kinds); a
 // schema for any other name is ignored. A $ref may point inside the
-// schema or at one of rpt's schemas by its $id, nowhere else.
+// schema or at one of report's schemas by its $id, nowhere else.
 type Schemas struct {
 	// Finding, Page and Scope map each frontmatter key or scope column to
 	// a schema for its value; a scope value is the CSV text.
@@ -75,7 +75,7 @@ type Schemas struct {
 	Page    map[string]jsontext.Value `json:"page,omitzero"`
 	Scope   map[string]jsontext.Value `json:"scope,omitzero"`
 	// Config is the schema for the plugin's whole x-<command> section of
-	// rpt.yaml.
+	// report.yaml.
 	Config jsontext.Value `json:"config,omitzero"`
 	// Kinds maps each x- record kind to a schema for the whole record.
 	Kinds map[string]jsontext.Value `json:"kinds,omitzero"`
@@ -85,7 +85,7 @@ type Schemas struct {
 }
 
 // Requires gives the host record kinds a plugin depends on, each as a
-// range, and the report format for rpt. A kind left out is unconstrained;
+// range, and the report format for report. A kind left out is unconstrained;
 // a range with both bounds open is "any version". An unknown requirement
 // member makes compatibility unknown.
 type Requires struct {
@@ -127,7 +127,7 @@ func (r *Range) String() string {
 	return strconv.Itoa(r.Min) + " to " + strconv.Itoa(r.Max)
 }
 
-// Fits reports whether a plugin requiring r works with an rpt advertising
+// Fits reports whether a plugin requiring r works with an report advertising
 // v. A missing advertised kind, an empty advertisement, or an unknown
 // requirement member means compatibility is unknown, not version 1.
 func (r *Requires) Fits(v VersionInfo) bool {
@@ -164,7 +164,7 @@ const (
 	// RoleChecker emits problem records about the report, exits 1 only
 	// when one is an error, and never changes the report.
 	RoleChecker = "checker"
-	// RoleSink changes the report, only through $RPT_BIN write commands.
+	// RoleSink changes the report, only through $REPORT_BIN write commands.
 	RoleSink = "sink"
 	// RoleRenderer reads a report record and writes a document to a place
 	// it's given (a file or folder flag); it never changes the report and
@@ -255,12 +255,12 @@ func Main(p Plugin) {
 	os.Exit(Run(p, os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
 }
 
-// Bin is the rpt to call back into, such as `Bin() finding get --json`:
-// $RPT_BIN when rpt started the plugin, so it gets the same rpt version,
-// otherwise "rpt" from PATH. A plugin never requires being started by rpt.
+// Bin is the report to call back into, such as `Bin() finding get --json`:
+// $REPORT_BIN when report started the plugin, so it gets the same report version,
+// otherwise "report" from PATH. A plugin never requires being started by report.
 func Bin() string {
-	if b := os.Getenv("RPT_BIN"); b != "" {
+	if b := os.Getenv("REPORT_BIN"); b != "" {
 		return b
 	}
-	return "rpt"
+	return "report"
 }

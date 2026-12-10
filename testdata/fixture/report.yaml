@@ -1,0 +1,3 @@
+# Fixture report for report's tests.
+format: 2
+severities: [critical, high, medium, low, info]

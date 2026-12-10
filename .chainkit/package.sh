@@ -1,25 +1,25 @@
 # shellcheck shell=bash
 # Sourced by chainkit's shared release and install scripts.
 # shellcheck disable=SC2034
-package_name=rpt
+package_name=report
 # shellcheck disable=SC2034
-package_builds=("rpt=./cmd/rpt")
+package_builds=("report=./cmd/report")
 # shellcheck disable=SC2034
 package_version_var=main.version
-# rpt versions keep their v prefix; the archives and `rpt version` use it.
+# report versions keep their v prefix; the archives and `report version` use it.
 # shellcheck disable=SC2034
 package_strip_v=0
 # shellcheck disable=SC2034
 package_files=("README.md=README.md" "LICENSE=LICENSE")
 
 package_validate() {
-	local tag=$1 version=$2 snapshot=$3 sdk=github.com/astr4liteEx/rpt/sdk
+	local tag=$1 version=$2 snapshot=$3 sdk=github.com/astr4liteEx/report/sdk
 	[ "$snapshot" = 1 ] && return 0
 	if [[ $tag != v* ]]; then
-		echo "release.sh: rpt tags start with v: $tag" >&2
+		echo "release.sh: report tags start with v: $tag" >&2
 		return 1
 	fi
-	# go install …/cmd/rpt@$tag builds against the SDK go.mod requires, so
+	# go install …/cmd/report@$tag builds against the SDK go.mod requires, so
 	# that must be this release's SDK, tagged sdk/$tag on this commit.
 	if ! grep -q "^[[:space:]]*$sdk $tag\$" go.mod; then
 		echo "release.sh: go.mod must require $sdk $tag" >&2
@@ -33,14 +33,14 @@ package_validate() {
 		echo "release.sh: tag sdk/$tag must be on HEAD too" >&2
 		return 1
 	fi
-	# The Python SDK carries rpt's version too, without the v.
+	# The Python SDK carries report's version too, without the v.
 	version=${tag#v}
 	if ! grep -q "^version = \"$version\"\$" sdk-python/pyproject.toml; then
 		echo "release.sh: sdk-python/pyproject.toml must say version = \"$version\"" >&2
 		return 1
 	fi
-	if ! grep -q "^__version__ = \"$version\"\$" sdk-python/src/rpt_sdk/__init__.py; then
-		echo "release.sh: sdk-python/src/rpt_sdk/__init__.py must say __version__ = \"$version\"" >&2
+	if ! grep -q "^__version__ = \"$version\"\$" sdk-python/src/report_sdk/__init__.py; then
+		echo "release.sh: sdk-python/src/report_sdk/__init__.py must say __version__ = \"$version\"" >&2
 		return 1
 	fi
 	return 0

@@ -13,8 +13,8 @@ import (
 
 // NewLogger returns a logger for stderr that writes compiler-style lines:
 //
-//	rpt: path:line: message
-//	rpt: path: warning: message key=value
+//	report: path:line: message
+//	report: path: warning: message key=value
 //
 // The "path" and "line" attributes locate the message; other attributes
 // follow it as key=value. There are no timestamps, and debug is dropped.
@@ -52,7 +52,7 @@ func (h *lineHandler) Handle(_ context.Context, r slog.Record) error {
 	r.Attrs(add)
 
 	var b strings.Builder
-	b.WriteString("rpt: ")
+	b.WriteString("report: ")
 	if path != "" {
 		b.WriteString(path)
 		if line != "" {
@@ -85,5 +85,5 @@ func (h *lineHandler) WithAttrs(as []slog.Attr) slog.Handler {
 	return &lineHandler{w: h.w, mu: h.mu, attrs: append(h.attrs[:len(h.attrs):len(h.attrs)], as...)}
 }
 
-// WithGroup is not used by rpt; groups are flattened.
+// WithGroup is not used by report; groups are flattened.
 func (h *lineHandler) WithGroup(string) slog.Handler { return h }

@@ -8,15 +8,15 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/astr4liteEx/rpt/internal/doc"
-	"github.com/astr4liteEx/rpt/sdk"
+	"github.com/astr4liteEx/report/internal/doc"
+	"github.com/astr4liteEx/report/sdk"
 )
 
 // Assemble builds the record renderers read: findings by severity, then
 // ID; each target with its scope row; links to files in the report made
 // absolute; pages in report order. It never refuses: what it can't use
 // is left out, and each such thing is a warning, under the validate rule
-// that covers it. rpt validate is the gate.
+// that covers it. report validate is the gate.
 func (m *Model) Assemble() (sdk.Report, []Problem) {
 	var warn []Problem
 	leave := func(path string, line int, rule, format string, a ...any) {
@@ -190,7 +190,7 @@ func (m *Model) absolute(d *Doc) *doc.Doc {
 	return out
 }
 
-// PageOrder is the order of the report's parts: the pages rpt.yaml lists
+// PageOrder is the order of the report's parts: the pages report.yaml lists
 // that exist, with findings where its slot is (last when it isn't
 // listed), then the other pages by ID.
 func (m *Model) PageOrder() []string {

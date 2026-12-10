@@ -49,8 +49,8 @@ func TestCheckRules(t *testing.T) {
 		"findings/sqli-login.md:2 error findingID: F-003 is also the id of findings/b.md: the next free one is F-004",
 		"findings/tls-weak.md:5 error scopeIDsExist: S-99 is not in scope.csv",
 		"pages/P-001-a.md:5 error requiredPages: required page P-001 has no body",
-		"rpt.yaml:2 warning configUnknownKey: colour isn't a key rpt knows; plugins keep settings under x-<plugin>",
-		"rpt.yaml:5 error pageOrder: pages names P-009, which isn't a page",
+		"report.yaml:2 warning configUnknownKey: colour isn't a key report knows; plugins keep settings under x-<plugin>",
+		"report.yaml:5 error pageOrder: pages names P-009, which isn't a page",
 	}
 	if !slices.Equal(got, want) {
 		for _, g := range got {

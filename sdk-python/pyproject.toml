@@ -3,14 +3,14 @@ requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
 
 [project]
-name = "rpt-sdk"
+name = "report-sdk"
 version = "0.2.1"
-description = "The Python implementation of the rpt plugin protocol"
+description = "The Python implementation of the report plugin protocol"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 dependencies = []
-keywords = ["rpt", "pentest", "report", "plugin", "jsonl"]
+keywords = ["report", "pentest", "report", "plugin", "jsonl"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: POSIX",
@@ -18,11 +18,11 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/astr4liteEx/rpt"
-Documentation = "https://github.com/astr4liteEx/rpt/blob/main/docs/plugin-protocol.md"
+Repository = "https://github.com/astr4liteEx/report"
+Documentation = "https://github.com/astr4liteEx/report/blob/main/docs/plugin-protocol.md"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/rpt_sdk"]
+packages = ["src/report_sdk"]
 
 [tool.ruff]
 line-length = 120

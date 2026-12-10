@@ -321,7 +321,7 @@
       ],
       "rev": "r",
       "lines": {
-        "file": "/r/rpt.yaml",
+        "file": "/r/report.yaml",
         "keys": {
           "format": {
             "line": 1,
@@ -359,7 +359,7 @@
       ],
       "rev": "r",
       "lines": {
-        "file": "/r/rpt.yaml",
+        "file": "/r/report.yaml",
         "keys": {
           "format": {
             "line": 1,
@@ -469,7 +469,7 @@
       "rule": "scopeIDsExist",
       "level": "warning",
       "message": "m",
-      "command": "rpt",
+      "command": "report",
       "schema_version": 1
     },
     "want": {
@@ -478,7 +478,7 @@
       "rule": "scopeIDsExist",
       "level": "warning",
       "message": "m",
-      "command": "rpt",
+      "command": "report",
       "schema_version": 1
     }
   },
@@ -652,7 +652,7 @@
       "kind": "command",
       "name": "tag",
       "source": "plugin",
-      "path": "/bin/rpt-tag",
+      "path": "/bin/report-tag",
       "shadowed": true,
       "incompatible": true,
       "summary": "s",
@@ -675,7 +675,7 @@
       "kind": "command",
       "name": "tag",
       "source": "plugin",
-      "path": "/bin/rpt-tag",
+      "path": "/bin/report-tag",
       "shadowed": true,
       "incompatible": true,
       "summary": "s",

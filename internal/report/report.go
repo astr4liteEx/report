@@ -1,4 +1,4 @@
-// Package report is the report folder as rpt understands it. A command
+// Package report is the report folder as report understands it. A command
 // loads the folder once into a Model, reads and changes the model, and
 // saves it: every lookup is a map hit, and every read sees the changes
 // made so far.
@@ -23,7 +23,7 @@ import (
 
 // The files and folders a report is made of, relative to its root.
 const (
-	ConfigFile  = "rpt.yaml"
+	ConfigFile  = "report.yaml"
 	ScopeFile   = "scope.csv"
 	FindingsDir = "findings"
 	PagesDir    = "pages"
@@ -35,8 +35,8 @@ type Kind struct {
 	Name        string // "finding" or "page"
 	Prefix      string // "F-" or "P-"
 	Dir         string // the folder its files sit in
-	EvidenceDir string // where rpt evidence add copies its files
-	// Reserved are frontmatter keys a file may not use: rpt sets record
+	EvidenceDir string // where report evidence add copies its files
+	// Reserved are frontmatter keys a file may not use: report sets record
 	// members of those names, or an older format used them.
 	Reserved []string
 	// Sectioned bodies are split into sections at ## headings; other
@@ -226,7 +226,7 @@ func (m *Model) load() error {
 // Close releases the report folder.
 func (m *Model) Close() error { return m.root.Close() }
 
-// ErrNotReport is a folder without rpt.yaml.
+// ErrNotReport is a folder without report.yaml.
 var ErrNotReport = errors.New("not a report: no " + ConfigFile)
 
 // read returns the file at rel as this command sees it, and whether it

@@ -12,7 +12,7 @@ import (
 func (m *Model) lock() (func(), error) {
 	f, err := m.root.OpenFile(lockFile, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0o644)
 	if err != nil {
-		return nil, fmt.Errorf("lock the report (another rpt is saving, or %s was left behind): %w", lockFile, err)
+		return nil, fmt.Errorf("lock the report (another report is saving, or %s was left behind): %w", lockFile, err)
 	}
 	f.Close()
 	return func() { m.root.Remove(lockFile) }, nil

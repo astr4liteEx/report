@@ -1,3 +1,0 @@
-# Fixture report for rpt's tests.
-format: 2
-severities: [critical, high, medium, low, info]

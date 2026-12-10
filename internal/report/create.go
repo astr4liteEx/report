@@ -11,13 +11,13 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/astr4liteEx/rpt/sdk"
+	"github.com/astr4liteEx/report/sdk"
 )
 
-// New creates an empty report at dir: an rpt.yaml with this format and
+// New creates an empty report at dir: an report.yaml with this format and
 // the default severities and required sections, a scope.csv with only its
 // header, and empty findings and pages folders. With like, another
-// report, it takes that report's rpt.yaml byte for byte and its scope.csv
+// report, it takes that report's report.yaml byte for byte and its scope.csv
 // columns; with pages too, its pages and their evidence, IDs kept.
 // Everything is read before anything is written, and dir must be missing
 // or an empty folder outside any report.
@@ -115,7 +115,7 @@ func checkNewDir(dir string) error {
 	return nil
 }
 
-// Locate describes the report at dir as rpt ls lists it. The problems are
+// Locate describes the report at dir as report ls lists it. The problems are
 // why its files don't read; the location is still given.
 func Locate(dir string) (sdk.Location, []Problem) {
 	abs, err := filepath.Abs(dir)

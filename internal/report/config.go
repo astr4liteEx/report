@@ -6,12 +6,12 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/astr4liteEx/rpt/internal/doc"
+	"github.com/astr4liteEx/report/internal/doc"
 )
 
-// Config is rpt.yaml as in effect: an absent key gives its default.
+// Config is report.yaml as in effect: an absent key gives its default.
 type Config struct {
-	// Err is why rpt.yaml doesn't parse, a *FileError. Nothing below is
+	// Err is why report.yaml doesn't parse, a *FileError. Nothing below is
 	// set then.
 	Err error
 
@@ -23,7 +23,7 @@ type Config struct {
 	Pages            []string          // page IDs and FindingsSlot, in reading order
 	RequiredPages    []string
 	Rules            map[string]string // rule -> level
-	// Unknown are top-level keys rpt doesn't define, other than x-
+	// Unknown are top-level keys report doesn't define, other than x-
 	// plugin sections, in file order.
 	Unknown []string
 

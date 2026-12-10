@@ -8,15 +8,15 @@ import (
 	"os/exec"
 )
 
-// Exec runs the plugin with rpt's standard streams and returns its exit
-// code: off unix, rpt can't hand its process over.
+// Exec runs the plugin with report's standard streams and returns its exit
+// code: off unix, report can't hand its process over.
 var Exec = func(p Plugin, args, env []string) (int, error) {
 	cmd := exec.Command(p.Path, args...)
 	cmd.Env, cmd.Stdin, cmd.Stdout, cmd.Stderr = env, os.Stdin, os.Stdout, os.Stderr
 	return exitCode(cmd.Run())
 }
 
-// relayed are the signals rpt catches while a plugin runs as its child.
+// relayed are the signals report catches while a plugin runs as its child.
 var relayed = []os.Signal{os.Interrupt}
 
 // exitCode is the exit code a finished child's Wait error gives.

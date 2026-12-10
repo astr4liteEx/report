@@ -10,10 +10,10 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/astr4liteEx/rpt/internal/doc"
+	"github.com/astr4liteEx/report/internal/doc"
 )
 
-// A Refusal is a write rpt won't make: a mistake in the request, or a
+// A Refusal is a write report won't make: a mistake in the request, or a
 // change that would break the report. Nothing is changed.
 type Refusal struct {
 	Path string // the file it concerns, when there is one
@@ -151,7 +151,7 @@ func (m *Model) write(k *Kind, rel string, old *Doc, dr Draft) (*Doc, error) {
 		}
 		for i, t := range dr.Targets {
 			if t.Scope == "" {
-				return nil, refuse(rel, "target %d has no scope ID: run rpt scope match first", i+1)
+				return nil, refuse(rel, "target %d has no scope ID: run report scope match first", i+1)
 			}
 		}
 	}
@@ -199,7 +199,7 @@ func (m *Model) write(k *Kind, rel string, old *Doc, dr Draft) (*Doc, error) {
 	return nd, nil
 }
 
-// orderSections puts a finding's sections in the order rpt writes them:
+// orderSections puts a finding's sections in the order report writes them:
 // the fixed ones, then the custom ones the config requires, in its order,
 // then the rest by key. A required section the draft lacks is added
 // empty, so the file has a heading to fill in.
@@ -399,7 +399,7 @@ func (m *Model) setTargets(d *Doc, values []string) (*Doc, error) {
 	return m.setTargetList(d, ts)
 }
 
-// ParseTargets reads targets as rpt set and rpt finding add --target take
+// ParseTargets reads targets as report set and report finding add --target take
 // them: each value a scope ID, a YAML map like {scope: S-20, port: 22},
 // or a list of either.
 func ParseTargets(values []string) ([]Target, error) {
@@ -575,7 +575,7 @@ func (m *Model) renameInConfig(oldID, newID string) error {
 	})
 }
 
-// editConfig changes rpt.yaml through change. The result must parse.
+// editConfig changes report.yaml through change. The result must parse.
 // Findings are read again under the new headings.
 func (m *Model) editConfig(change func(*doc.Doc) error) error {
 	src, _, err := m.read(ConfigFile)

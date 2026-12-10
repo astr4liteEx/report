@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 staticcheck=$(GOWORK=off go -C tools tool -n staticcheck)
 govulncheck=$(GOWORK=off go -C tools tool -n govulncheck)
 
-# rpt and the SDK are two modules in one workspace (go.work); check both.
+# report and the SDK are two modules in one workspace (go.work); check both.
 pkgs=(./... ./sdk/...)
 echo "== go vet"
 go vet "${pkgs[@]}"
@@ -25,13 +25,13 @@ echo "== the SDK on its own, as plugins get it"
 
 # The Python SDK runs the shared conformance cases in testdata/sdk,
 # checks its types against schema/, and tests an example plugin against
-# rpt built from this checkout.
+# report built from this checkout.
 echo "== the Python SDK"
 # ruff and mypy are pinned here and run through uv (CI installs it).
 (cd sdk-python &&
 	uvx ruff@0.14.0 check src tests &&
 	uvx ruff@0.14.0 format --check src tests &&
-	MYPYPATH=src uvx mypy@1.18.2 --strict --python-version 3.10 src/rpt_sdk tests &&
+	MYPYPATH=src uvx mypy@1.18.2 --strict --python-version 3.10 src/report_sdk tests &&
 	PYTHONPATH=src python3 -m unittest discover -s tests)
 echo "== govulncheck"
 "$govulncheck" "${pkgs[@]}"
@@ -39,22 +39,22 @@ echo "== govulncheck"
 echo "== smoke test of the static binary"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=smoke" -o "$tmp/rpt" ./cmd/rpt
+CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=smoke" -o "$tmp/report" ./cmd/report
 
-got=$("$tmp/rpt" version --json)
+got=$("$tmp/report" version --json)
 want='{"kind":"version","version":"smoke","schema_versions":{"command":1,"config":3,"evidence":3,"finding":3,"location":3,"page":3,"problem":1,"report":3,"scope":3,"version":1},"format":2,"schema_version":1}'
 if [ "$got" != "$want" ]; then
-	echo "rpt version --json: got $got, want $want" >&2
+	echo "report version --json: got $got, want $want" >&2
 	exit 1
 fi
 
 # The fixture has one planted problem: a finding citing scope ID S-99.
 code=0
-got=$("$tmp/rpt" validate --report testdata/fixture) || code=$?
+got=$("$tmp/report" validate --report testdata/fixture) || code=$?
 got=$(printf '%s\n' "$got" | sed 's/,"rev":"[0-9a-f]*"//') # the file's rev changes with its bytes
 want='{"kind":"problem","path":"findings/tls-weak.md","line":5,"rule":"scopeIDsExist","level":"error","message":"S-99 is not in scope.csv","command":"validate","schema_version":1}'
 if [ "$code" != 1 ] || [ "$got" != "$want" ]; then
-	echo "rpt validate on the fixture: exit $code, output $got; want exit 1 and only the planted S-99 problem" >&2
+	echo "report validate on the fixture: exit $code, output $got; want exit 1 and only the planted S-99 problem" >&2
 	exit 1
 fi
 

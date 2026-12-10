@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/astr4liteEx/rpt/internal/doc"
+	"github.com/astr4liteEx/report/internal/doc"
 )
 
 // A ScopeChange is what one scope write did: the row as stored, or as it
@@ -104,7 +104,7 @@ func (m *Model) NextScopeID() string {
 }
 
 // AddScope appends a row, with row's ID or the next free one. Its columns
-// must be in the header: rpt never adds a column.
+// must be in the header: report never adds a column.
 func (m *Model) AddScope(row Row) (*Row, error) {
 	if row.ID == "" {
 		row.ID = m.NextScopeID()
@@ -142,7 +142,7 @@ func (m *Model) checkColumns(row Row) error {
 	}
 	for col, v := range row.Extra {
 		if v != "" && !slices.Contains(m.Scope.Header, col) {
-			return refuse(ScopeFile, "%s has no %s column; rpt never adds one", ScopeFile, col)
+			return refuse(ScopeFile, "%s has no %s column; report never adds one", ScopeFile, col)
 		}
 	}
 	return nil
@@ -187,7 +187,7 @@ func (m *Model) SetScope(id, col, value string, mode Cited) (ScopeChange, error)
 		return ScopeChange{}, err
 	}
 	if !slices.Contains(m.Scope.Header, col) {
-		return ScopeChange{}, refuse(ScopeFile, "%s has no %s column; rpt never adds one", ScopeFile, col)
+		return ScopeChange{}, refuse(ScopeFile, "%s has no %s column; report never adds one", ScopeFile, col)
 	}
 	row := *old
 	row.Extra = maps(old.Extra)

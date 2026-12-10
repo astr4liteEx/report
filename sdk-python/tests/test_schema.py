@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-import rpt_sdk as sdk
+import report_sdk as sdk
 
 SCHEMAS = Path(__file__).resolve().parents[2] / "schema"
 
@@ -17,7 +17,7 @@ SHARED = {"problem.schema.json", "command.schema.json", "version.schema.json"}
 
 
 def schema_path(file: str) -> Path | None:
-    """The shared base-kind schemas live in chainkit; rpt keeps only its own."""
+    """The shared base-kind schemas live in chainkit; report keeps only its own."""
     if file not in SHARED:
         return SCHEMAS / file
     root = Path(__file__).resolve().parents[2]
@@ -55,7 +55,7 @@ CHECKS: list[tuple[str, list[str], type[sdk.Wire]]] = [
 class SchemasMatchTypes(unittest.TestCase):
     def test_schemas_match_types(self) -> None:
         if not SCHEMAS.exists() or schema_path("problem.schema.json") is None:
-            self.skipTest("needs the rpt and chainkit repositories' schema folders")
+            self.skipTest("needs the report and chainkit repositories' schema folders")
         for file, path, cls in CHECKS:
             with self.subTest(f"{file} {path}"):
                 where = schema_path(file)
