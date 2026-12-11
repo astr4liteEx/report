@@ -220,6 +220,8 @@ func main() {
 
 Build it as `report-mark-manual` somewhere on your `PATH`, and `report help` will list it. The same plugin in [Python](sdk-python) uses that SDK, whose version also matches report's; it is `report-sdk` on [PyPI](https://pypi.org/project/report-sdk/). The [plugin guide](docs/plugin-guide.md) walks through building and checking a plugin in any language.
 
+The public read surface is also the command and record protocol: `report validate --records --json` reads a whole report from one state, and `report version --json` gives its schema versions. The SDK is the plugin wire SDK and caller, not a report read/write library; `internal/report` stays private. A public read adapter, if any, is decided with Q4/A4 in plan 07.1 against a named consumer. See [the read surface](docs/plugin-protocol.md#read-surface).
+
 > [!WARNING]
 > A shell pipeline's exit status is that of its last command. A parser that reports its failure as an error-level `problem` record stops `report finding add` from writing anything; one that just dies partway through can still leave a partial import, and without `set -o pipefail` the pipeline looks fine. When a partial import would cause problems, write the records to a file first: `report-x < in > out.jsonl && report finding add < out.jsonl`.
 
