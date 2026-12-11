@@ -15,7 +15,7 @@
 <SP:12>
   FINDINGS<SP:2>
 <SP:12>
-    finding [command]                    Get, add, set, unset and remove findings
+    finding [command]                    Get, add, set, unset and remove findings; render the six-column table
 <SP:9>
   PAGES<SP:2>
 <SP:9>
@@ -65,7 +65,7 @@
 <SP:12>
   FINDINGS<SP:2>
 <SP:12>
-    finding [command]                    Get, add, set, unset and remove findings
+    finding [command]                    Get, add, set, unset and remove findings; render the six-column table
 <SP:9>
   PAGES<SP:2>
 <SP:9>
@@ -249,7 +249,7 @@
 
 === report finding --help ===
 
-  Get, add, set, unset and remove findings<SP:78>
+  Get, add, set, unset and remove findings; render the six-column table<SP:49>
 <SP:9>
   USAGE<SP:2>
 <SP:9>
@@ -261,6 +261,7 @@
     get [id...] [--flags]                 Print findings, or those with the IDs given
     remove <id>... [--flags]              Remove findings
     set <id> <path> [value...] [--flags]  Change one value of a finding
+    table                                 Render the six-column inventory table from a finding's neutral rows
     unset <id> <path>... [--flags]        Remove values from a finding
 <SP:9>
   FLAGS<SP:2>
@@ -271,7 +272,7 @@
 
 === report help finding ===
 
-  Get, add, set, unset and remove findings<SP:78>
+  Get, add, set, unset and remove findings; render the six-column table<SP:49>
 <SP:9>
   USAGE<SP:2>
 <SP:9>
@@ -283,6 +284,7 @@
     get [id...] [--flags]                 Print findings, or those with the IDs given
     remove <id>... [--flags]              Remove findings
     set <id> <path> [value...] [--flags]  Change one value of a finding
+    table                                 Render the six-column inventory table from a finding's neutral rows
     unset <id> <path>... [--flags]        Remove values from a finding
 
 === report help --help ===
@@ -1028,6 +1030,38 @@
     --if-rev   Refuse the write if the thing changed since you read this rev: ID=rev, or the rev alone when one thing is named (repeatable)
     --yes      Remove without asking; needed when stdin or stderr isn't a terminal
 
+=== report finding table --help ===
+
+  Render the six-column inventory table from a finding's neutral rows<SP:51>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    report finding table [--flags]<SP:36>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    knowledgebase match --type report-finding --emit table-rows |<SP:5>
+      report finding table | report scope match | report finding add<SP:2>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    -h --help  Help for table
+    --json     Write JSON Lines even on a terminal
+    --report   Report folder (default $REPORT_REPORT_DIR, then the nearest folder with report.yaml)
+
+=== report help finding table ===
+
+  Render the six-column inventory table from a finding's neutral rows<SP:51>
+<SP:9>
+  USAGE<SP:2>
+<SP:9>
+    report finding table<SP:46>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    knowledgebase match --type report-finding --emit table-rows |<SP:5>
+      report finding table | report scope match | report finding add<SP:2>
+
 === report page get --help ===
 
   Print pages, or those with the IDs given<SP:78>
@@ -1422,7 +1456,7 @@
 <SP:12>
   FINDINGS<SP:2>
 <SP:12>
-    finding [command]                    Get, add, set, unset and remove findings
+    finding [command]                    Get, add, set, unset and remove findings; render the six-column table
 <SP:9>
   PAGES<SP:2>
 <SP:9>

@@ -21,13 +21,16 @@ func (e *env) docCommand(k *report.Kind) *cobra.Command {
 	finding := k == report.FindingKind
 	c := &cobra.Command{
 		Use:         k.Name,
-		Short:       "Get, add, set, unset and remove findings",
+		Short:       "Get, add, set, unset and remove findings; render the six-column table",
 		Annotations: io_("records", "records"),
 	}
 	if !finding {
 		c.Short = "Get, add, set, unset and remove pages of report-level prose"
 	}
 	c.AddCommand(e.docGet(k), e.docAdd(k), e.docSet(k), e.docUnset(k), e.docRemove(k))
+	if finding {
+		c.AddCommand(e.findingTableCommand())
+	}
 	return c
 }
 
