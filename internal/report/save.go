@@ -71,9 +71,12 @@ type op struct {
 }
 
 // Save writes the changes, all or none. It locks the report, checks that
-// nothing the command read has changed since, stages every new file, and
-// records the steps in a journal before taking them: if report stops partway,
-// the next Load finishes the job. With dryRun it only checks.
+// nothing the command read has changed since, stages every new file, records
+// the steps in a journal, and checks everything once more before it replaces
+// any file. Each target is checked again immediately before it is replaced, so
+// a change that lands before that last check is refused with nothing written.
+// If report stops partway, the next Load finishes the job. With dryRun it only
+// checks.
 func (m *Model) Save(dryRun bool) error {
 	changed := m.Changed()
 	if len(changed) == 0 {
@@ -99,8 +102,8 @@ func (m *Model) Save(dryRun bool) error {
 		m.root.RemoveAll(stagingDir)
 		return err
 	}
-	if err := m.replay(ops); err != nil {
-		return fmt.Errorf("save stopped partway; the next report command finishes it: %w", err)
+	if err := m.commit(ops); err != nil {
+		return err
 	}
 	for _, rel := range changed {
 		f := m.files[rel]
@@ -109,17 +112,52 @@ func (m *Model) Save(dryRun bool) error {
 	return nil
 }
 
+// testBeforeReplay, when set by a test, runs after the journal is written and
+// before the final check. testBeforeRename runs immediately before each
+// target's last check. They stand in for an editor writing in those windows.
+var (
+	testBeforeReplay func()
+	testBeforeRename func(string)
+)
+
+// commit rechecks everything the command read immediately before it takes the
+// journal's steps, then rechecks each target immediately before replacing it.
+// A conflict before the first step removes the journal and staged files, so a
+// refused save is not finished later; a conflict after a step has gone in
+// leaves the journal for the next command to finish.
+func (m *Model) commit(ops []op) error {
+	if testBeforeReplay != nil {
+		testBeforeReplay()
+	}
+	if err := m.check(); err != nil {
+		return m.abandon(err)
+	}
+	return m.replayChecked(ops)
+}
+
+// abandon removes a refused save's journal and staged files. Nothing has been
+// replaced, so the next report command must not finish it.
+func (m *Model) abandon(cause error) error {
+	if err := m.root.Remove(journalFile); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return fmt.Errorf("remove %s: %w", journalFile, err)
+	}
+	// Make the removal durable before the staged files go: a journal left by
+	// a crash without its staged files would be replayed only partly.
+	if err := syncDir(m, "."); err != nil {
+		return fmt.Errorf("remove %s: %w", journalFile, err)
+	}
+	if err := m.root.RemoveAll(stagingDir); err != nil {
+		return fmt.Errorf("remove %s: %w", stagingDir, err)
+	}
+	return cause
+}
+
 // check refuses when a file the command read, or a folder it listed, has
 // changed since.
 func (m *Model) check() error {
-	for rel, f := range m.files {
-		b, err := m.root.ReadFile(rel)
-		exists := err == nil
-		if err != nil && !errors.Is(err, fs.ErrNotExist) {
-			return &FileError{Path: rel, Err: err}
-		}
-		if exists != f.existed || exists && !bytes.Equal(b, f.old) {
-			return &ConflictError{Path: rel}
+	for rel := range m.files {
+		if err := m.checkFile(rel); err != nil {
+			return err
 		}
 	}
 	for dir, names := range m.listed {
@@ -130,6 +168,23 @@ func (m *Model) check() error {
 		if !slices.Equal(now, names) {
 			return &ConflictError{Path: dir + "/"}
 		}
+	}
+	return nil
+}
+
+// checkFile refuses when the file at rel is not as this command read it.
+func (m *Model) checkFile(rel string) error {
+	f, ok := m.files[rel]
+	if !ok {
+		return nil
+	}
+	b, err := m.root.ReadFile(rel)
+	exists := err == nil
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return &FileError{Path: rel, Err: err}
+	}
+	if exists != f.existed || exists && !bytes.Equal(b, f.old) {
+		return &ConflictError{Path: rel}
 	}
 	return nil
 }
@@ -237,9 +292,52 @@ func (m *Model) writeJournal(ops []op) error {
 
 // replay takes the journal's steps. Each is safe to take twice, so a
 // replay after a crash finishes what was started.
-func (m *Model) replay(ops []op) error {
+func (m *Model) replay(ops []op) error { return m.replayOps(ops, false) }
+
+// stoppedPartway says a save took some steps and then failed; its journal is
+// left for the next command to finish. It deliberately does not unwrap the
+// cause: only a save that wrote nothing is a conflict (exit 3).
+type stoppedPartway struct{ err error }
+
+func (e *stoppedPartway) Error() string {
+	return "save stopped partway; the next report command finishes it: " + e.err.Error()
+}
+
+// replayChecked is replay for the command that wrote the journal: it checks
+// each target immediately before its step, and abandons the save when nothing
+// has gone in yet.
+func (m *Model) replayChecked(ops []op) error {
+	err := m.replayOps(ops, true)
+	if err == nil {
+		return nil
+	}
+	var p *stoppedPartway
+	var c *ConflictError
+	if errors.As(err, &p) || errors.As(err, &c) {
+		return err
+	}
+	return &stoppedPartway{err}
+}
+
+func (m *Model) replayOps(ops []op, checkTargets bool) error {
 	dirs := map[string]bool{}
+	applied := 0
 	for _, o := range ops {
+		rel := o.To
+		if o.Remove != "" {
+			rel = o.Remove
+		}
+		if checkTargets {
+			if testBeforeRename != nil {
+				testBeforeRename(rel)
+			}
+			if err := m.checkFile(rel); err != nil {
+				if applied == 0 {
+					return m.abandon(err)
+				}
+				return &stoppedPartway{err}
+			}
+		}
 		switch {
 		case o.Remove != "":
 			if err := m.root.Remove(o.Remove); err != nil && !errors.Is(err, fs.ErrNotExist) {
@@ -255,6 +353,7 @@ func (m *Model) replay(ops []op) error {
 			}
 			dirs[path.Dir(o.To)] = true
 		}
+		applied++
 	}
 	for d := range dirs {
 		if err := syncDir(m, d); err != nil {

@@ -11,7 +11,10 @@ import (
 	"sync"
 	"testing"
 
+	ckcli "github.com/astr4liteEx/chainkit/cli"
+	"github.com/astr4liteEx/report/internal/cli"
 	"github.com/astr4liteEx/report/internal/plugin"
+	"github.com/astr4liteEx/report/internal/report"
 )
 
 // fixture copies testdata/fixture into a temporary folder, makes it the
@@ -159,5 +162,19 @@ func TestDescribeBuiltin(t *testing.T) {
 	recs := records(t, out)
 	if code != 0 || len(recs) != 1 || recs[0]["name"] != "scope" || !strings.Contains(recs[0]["usage"].(string), "report scope match") {
 		t.Errorf("exit %d: %s", code, out)
+	}
+}
+
+// A save refused because a file changed is exit 3, with the shared message.
+func TestConflictExits3(t *testing.T) {
+	var errOut bytes.Buffer
+	e := &env{stdout: &bytes.Buffer{}, stderr: &errOut, log: cli.NewLogger(&errOut)}
+	err := e.commandError(&report.ConflictError{Path: "findings/x.md"})
+	var x *ckcli.ExitError
+	if !errors.As(err, &x) || x.Code != 3 {
+		t.Fatalf("got %v", err)
+	}
+	if got := errOut.String(); !strings.Contains(got, "findings/x.md") || !strings.Contains(got, "nothing was written") {
+		t.Errorf("stderr %q", got)
 	}
 }
