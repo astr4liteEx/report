@@ -299,19 +299,14 @@ func (e *env) tool() *ckcli.Tool {
 	}
 	commands := append(builtins, e.pluginCommands()...)
 	t := &ckcli.Tool{
-		Name:    "report",
-		Summary: "Write penetration-test reports as plain files",
-		Long:    "Write penetration-test reports as plain files.\n\nAny other command runs the report-<command> plugin on PATH; 'report help' lists every command.",
-		Version: rptVersion(),
-		Format:  report.FormatVersion,
-		SchemaVersions: map[string]int{
-			"finding": report.SchemaVersion, "page": report.SchemaVersion,
-			"scope": report.SchemaVersion, "config": report.SchemaVersion,
-			"evidence": report.SchemaVersion, "report": report.SchemaVersion,
-			"location": report.SchemaVersion,
-		},
-		Commands: commands,
-		Globals:  e.globals,
+		Name:           "report",
+		Summary:        "Write penetration-test reports as plain files",
+		Long:           "Write penetration-test reports as plain files.\n\nAny other command runs the report-<command> plugin on PATH; 'report help' lists every command.",
+		Version:        rptVersion(),
+		Format:         report.FormatVersion,
+		SchemaVersions: report.SchemaVersions,
+		Commands:       commands,
+		Globals:        e.globals,
 		// Extensions are handled here, by the plugin package the tests
 		// replace; an empty search path keeps the shared tree from
 		// discovering and dispatching them a second time.

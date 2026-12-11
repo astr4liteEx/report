@@ -22,6 +22,8 @@ const (
 )
 
 // The current version of each kind report's built-ins may newly produce.
+// These constants are the one authoritative version table; the internal
+// record types and every published schema `const` are checked against them.
 const (
 	SchemaVersionFinding  = 3
 	SchemaVersionPage     = 3
@@ -31,6 +33,9 @@ const (
 	SchemaVersionReport   = 3
 	SchemaVersionLocation = 3
 )
+
+// FormatVersion is report's report format version, carried in `format`.
+const FormatVersion = 2
 
 // A Record is one of this package's record types: Emit sets its kind and
 // current schema version.
