@@ -10,7 +10,7 @@ package_version_var=main.version
 # shellcheck disable=SC2034
 package_strip_v=1
 # shellcheck disable=SC2034
-package_files=("README.md=README.md" "LICENSE=LICENSE")
+package_files=("README.md=README.md" "LICENSE=LICENSE" "schema=schema")
 
 package_validate() {
 	local tag=$1 version=$2 snapshot=$3 sdk=github.com/astr4liteEx/report/sdk
