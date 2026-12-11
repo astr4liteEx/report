@@ -21,7 +21,7 @@ JSON manifest (see the synthetic example under
 - `"origin":"report"` attests that report built this record itself, rather than
   forwarding one from stdin or an extension. It may be a known report kind or a
   `problem`, `command` or `version` emitted by report. A `command` describing an
-  extension is an report-created listing record; the extension's output is not.
+  extension is a report-created listing record; the extension's output is not.
 - `"origin":"unchanged"` is only for another, unknown kind. Its JSON text is
   preserved. Known kinds with uncertain or non-report origin are refused; separate
   or quarantine them and use a migration appropriate to their producer.

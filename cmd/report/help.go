@@ -70,7 +70,7 @@ func (e *env) helpCommand() *cobra.Command {
 				return e.helpFor(cmd.Root(), args)
 			}
 			for _, c := range cmd.Root().Commands() {
-				if c.GroupID != "builtin" {
+				if !isBuiltin(c.Name()) {
 					continue
 				}
 				r := ckcli.DescribeCommand(c)

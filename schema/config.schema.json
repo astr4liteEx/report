@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/astr4liteEx/rpt/schema/config.schema.json",
-  "title": "rpt config record",
-  "description": "The report config, rpt.yaml, as in effect: an absent severities, required_sections or sections key gives the defaults. Plugin sections (x-<plugin>) appear as extra members; other keys rpt doesn't define are left out. rpt config get <path> gives only that member (with kind and rev). Schema version 3.",
+  "title": "report config record",
+  "description": "The report config, report.yaml, as in effect: an absent severities, required_sections or sections key gives the defaults. Plugin sections (x-<plugin>) appear as extra members; other keys report doesn't define are left out. report config get <path> gives only that member (with kind and rev). Schema version 3.",
   "type": "object",
   "properties": {
     "kind": {
@@ -64,7 +64,7 @@
     },
     "rev": {
       "type": "string",
-      "description": "rpt.yaml's revision. Opaque: compare it, never compute it. Pass it back as --if-rev so a write is refused if the config changed since this read."
+      "description": "report.yaml's revision. Opaque: compare it, never compute it. Pass it back as --if-rev so a write is refused if the config changed since this read."
     },
     "lines": {
       "$ref": "finding.schema.json#/$defs/lines"
@@ -76,7 +76,7 @@
   ],
   "patternProperties": {
     "^x-": {
-      "description": "A plugin's settings, kept and edited by rpt, never read by it."
+      "description": "A plugin's settings, kept and edited by report, never read by it."
     }
   },
   "additionalProperties": true

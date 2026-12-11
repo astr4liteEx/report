@@ -68,7 +68,7 @@ scripts/install.sh
 
 ```sh
 source <(report completion bash)                                  # in ~/.bashrc
-report completion zsh > "${fpath[1]}/_rpt"                        # zsh
+report completion zsh > "${fpath[1]}/_report"                        # zsh
 report completion fish > ~/.config/fish/completions/report.fish      # fish
 report completion powershell | Out-String | Invoke-Expression     # PowerShell profile
 ```

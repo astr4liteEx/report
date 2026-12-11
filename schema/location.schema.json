@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/astr4liteEx/rpt/schema/location.schema.json",
-  "title": "rpt location record",
-  "description": "One report found by rpt ls at or under the folder searched, in path order. format and findings are absent when the report's rpt.yaml doesn't parse.",
+  "title": "report location record",
+  "description": "One report found by report ls at or under the folder searched, in path order. format and findings are absent when the report's report.yaml doesn't parse.",
   "type": "object",
   "properties": {
     "kind": {
@@ -19,7 +19,7 @@
     },
     "format": {
       "type": "integer",
-      "description": "The format key of its rpt.yaml."
+      "description": "The format key of its report.yaml."
     },
     "findings": {
       "type": "integer",

@@ -53,7 +53,7 @@ func (r Result) Stale() bool {
 
 // Call runs Bin() with args, feeding it stdin (nil for none), and returns
 // what it printed. A command that runs and exits non-zero is a Result
-// with that Code, not an error: the error is for an report that couldn't be
+// with that Code, not an error: the error is for a report that couldn't be
 // started, a canceled ctx, or output that isn't records.
 //
 //	res, err := sdk.Call(ctx, nil, "finding", "get", "F-001")

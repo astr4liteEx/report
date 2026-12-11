@@ -14,7 +14,7 @@ import (
 	"github.com/astr4liteEx/report/sdk"
 )
 
-// New creates an empty report at dir: an report.yaml with this format and
+// New creates an empty report at dir: a report.yaml with this format and
 // the default severities and required sections, a scope.csv with only its
 // header, and empty findings and pages folders. With like, another
 // report, it takes that report's report.yaml byte for byte and its scope.csv

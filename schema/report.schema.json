@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/astr4liteEx/rpt/schema/report.schema.json",
-  "title": "rpt report record",
-  "description": "The whole render-ready document emitted by rpt assemble, as one record on one line.",
+  "title": "report record",
+  "description": "The whole render-ready document emitted by report assemble, as one record on one line.",
   "type": "object",
   "properties": {
     "kind": {
@@ -25,7 +25,7 @@
       "items": {
         "$ref": "#/$defs/section"
       },
-      "description": "The report's sections in the order rpt writes them: the fixed ones with this report's headings, then the custom ones it requires, as rpt config get gives them."
+      "description": "The report's sections in the order report writes them: the fixed ones with this report's headings, then the custom ones it requires, as report config get gives them."
     },
     "order": {
       "type": "array",
