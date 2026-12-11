@@ -118,6 +118,10 @@ reading; do not infer legacy provenance from it.
 - A plugin reading records checks every `schema_version` it depends on against `$REPORT_BIN version --json`, whose `schema_versions` map names the current output version of each kind; `format` is the report format. It advertises only kinds report's built-ins newly produce, not its own extension output.
 - A report holds no engagement details: no client, title or dates. A renderer takes them from its own input (flags, environment, its own file), as in `report assemble | report-render-pdf --client Acme --period 2026-11-02..2026-11-06 --out report.pdf`. The report record does carry the report's section headings, `sections`, so a renderer needs nothing but stdin.
 
+## Read surface
+
+The public read contract is the command and record protocol on this page. `$REPORT_BIN validate --records --json` is the supported one-read batch when a tool needs a whole report from one state; add `$REPORT_BIN version --json` for the schema versions. The internal report model is private: report adds no public read/write library and no daemon, and the command and record protocol stays first. If a consumer needs a deeper public read surface, that is decided with Q4/A4 in plan 07.1 when the adapter is built, against a named consumer, a version and compatibility rule, and the owner's release cost. Until then, read through `$REPORT_BIN` and never parse report files.
+
 ## Settings
 
 A plugin keeps its settings in the report config under its own key, `x-<plugin>` (`x-lint:`, `x-spag:`, and so on). report keeps and edits these sections but never reads them, never warns about them, and never copies them into the assembled report. A plugin reads only its own section, so plugins never clash.
