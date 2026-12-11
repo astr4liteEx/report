@@ -177,3 +177,95 @@ func TestACrashAnywhereLosesNothing(t *testing.T) {
 		})
 	}
 }
+
+// noSaveLeftovers reports the hidden journal or staging folder a save left.
+func noSaveLeftovers(t *testing.T, dir string) {
+	t.Helper()
+	for _, f := range tree(t, dir) {
+		if f == journalFile || filepath.Dir(f) == stagingDir {
+			t.Errorf("left behind: %s", f)
+		}
+	}
+}
+
+// An editor that writes after Save's first check and before the commit is
+// refused: its bytes win, nothing is replaced, and the abandoned journal is
+// not replayed by the next command.
+func TestSaveRefusesAChangeAfterTheFirstCheck(t *testing.T) {
+	m := fixture(t, nil)
+	first, second := "findings/xss-search.md", "findings/tls-weak.md"
+	one := readDisk(t, m, first)
+	m.put(first, []byte("mine one"))
+	m.put(second, []byte("mine two"))
+	testBeforeReplay = func() {
+		if err := os.WriteFile(filepath.Join(m.Dir, second), []byte("theirs"), 0o644); err != nil {
+			t.Error(err)
+		}
+	}
+	t.Cleanup(func() { testBeforeReplay = nil })
+
+	var c *ConflictError
+	if err := m.Save(false); !errors.As(err, &c) {
+		t.Fatalf("got %v", err)
+	}
+	if got := readDisk(t, m, first); got != one {
+		t.Errorf("%s became %q", first, got)
+	}
+	if got := readDisk(t, m, second); got != "theirs" {
+		t.Errorf("%s became %q", second, got)
+	}
+	noSaveLeftovers(t, m.Dir)
+
+	again, err := Load(m.Dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer again.Close()
+	if got := readDisk(t, again, first); got != one {
+		t.Errorf("the next command replayed the refused save: %s is %q", first, got)
+	}
+	if got := readDisk(t, again, second); got != "theirs" {
+		t.Errorf("the next command replayed the refused save: %s is %q", second, got)
+	}
+}
+
+// A change in the window after the full commit check but before the first
+// target's rename is caught by the per-target check, with nothing written.
+func TestSaveRevalidatesEachTargetBeforeReplacingIt(t *testing.T) {
+	m := fixture(t, nil)
+	first, second := "findings/xss-search.md", "findings/tls-weak.md"
+	one, two := readDisk(t, m, first), readDisk(t, m, second)
+	m.put(first, []byte("mine one"))
+	m.put(second, []byte("mine two"))
+	var changed string
+	testBeforeRename = func(rel string) {
+		if changed != "" {
+			return
+		}
+		changed = rel
+		if err := os.WriteFile(filepath.Join(m.Dir, rel), []byte("theirs"), 0o644); err != nil {
+			t.Error(err)
+		}
+	}
+	t.Cleanup(func() { testBeforeRename = nil })
+
+	var c *ConflictError
+	if err := m.Save(false); !errors.As(err, &c) {
+		t.Fatalf("got %v", err)
+	}
+	if got := readDisk(t, m, changed); got != "theirs" {
+		t.Errorf("%s became %q", changed, got)
+	}
+	other := first
+	if changed == first {
+		other = second
+	}
+	want := one
+	if other == second {
+		want = two
+	}
+	if got := readDisk(t, m, other); got != want {
+		t.Errorf("%s became %q", other, got)
+	}
+	noSaveLeftovers(t, m.Dir)
+}
