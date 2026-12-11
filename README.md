@@ -41,25 +41,23 @@ acme-external/
 
 ## Install
 
-**From a release:** download `report_<version>_linux_<arch>.tar.gz` (`amd64` or `arm64`), check it against `SHA256SUMS`, and put `report` on your `PATH`; or extract it and run its `install.sh`. The archives are reproducible: building the tagged commit with `scripts/release.sh` gives the same bytes.
+**From a local archive:** build or download `report_<version>_linux_<arch>.tar.gz`
+(`amd64` or `arm64`), check it against `SHA256SUMS`, and put `report` on your
+`PATH`; or extract it and run its `install.sh`. The archives are reproducible:
+building the same commit with `scripts/release.sh` gives the same bytes. No
+remote, tag or release is published in the checkout-only phase.
 
-**With [gah](https://github.com/get-gah/gah):** installs the latest release to `~/.local/bin` (add `--tag=<version>` for a specific one):
-
-```sh
-gah install astr4liteEx/report --unattended
-```
-
-**From source** (Go 1.27):
-
-```sh
-go install github.com/astr4liteEx/report/cmd/report@latest
-```
-
-To build from a clone into `~/.local/bin` (or `$PREFIX/bin`, or a folder you pass as an argument), run:
+**From a checkout** (Go 1.27): this project is checkout-only for now; there is
+no published module, `go install` path or pkg.go.dev page. Build from this
+checkout and the sibling `sdk/` workspace into `~/.local/bin` (or `$PREFIX/bin`,
+or a folder you pass as an argument):
 
 ```sh
 scripts/install.sh
 ```
+
+`scripts/release.sh --snapshot` builds the same local Linux archives without a
+tag or publication.
 
 > [!IMPORTANT]
 > report is developed and tested on Linux, and releases are Linux only.
