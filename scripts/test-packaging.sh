@@ -52,6 +52,7 @@ esac
 # Keep the old positional destination form working.
 scripts/install.sh "$tmp/source-bin"
 expected=$(git describe --tags --always --dirty --match 'v*' 2>/dev/null || echo dev)
+expected=${expected#v}
 got=$("$tmp/source-bin/report" version --json)
 case $got in *"\"version\":\"$expected\""*) ;; *) echo "source report: expected $expected, got $got" >&2; exit 1 ;; esac
 desc=$("$tmp/source-bin/report" --describe | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')
