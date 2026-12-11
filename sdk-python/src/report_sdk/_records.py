@@ -416,7 +416,7 @@ class Report(Wire):
 
     KIND: ClassVar[str] = KIND_REPORT
     kind: str = _req()
-    schema_version: int = 3
+    schema_version: int = _req(3)
     #: Most severe first.
     severities: list[str] = _req([])
     #: The fixed sections with this report's headings, then the custom ones it requires.

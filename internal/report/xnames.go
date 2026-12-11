@@ -3,21 +3,25 @@ package report
 import (
 	"encoding/json/jsontext"
 	"slices"
+
+	"github.com/astr4liteEx/report/sdk"
 )
 
-// The versions this report reads and writes.
+// The versions this report reads and writes, from the SDK's one authoritative
+// table.
 const (
-	SchemaVersion = 3 // the report kind's own schema version
-	FormatVersion = 2 // the report format
+	SchemaVersion = sdk.SchemaVersionReport // the report kind's own schema version
+	FormatVersion = sdk.FormatVersion       // the report format
 )
 
 // SchemaVersions maps each kind this report's built-ins may newly produce to
-// its current schema version. The shared base kinds are version 1; report's
-// own kinds are version 3. Forwarded records and extension output are not
-// advertised.
+// its current schema version. The shared base kinds are version 1. Forwarded
+// records and extension output are not advertised.
 var SchemaVersions = map[string]int{
-	"command": 1, "config": 3, "evidence": 3, "finding": 3, "location": 3,
-	"page": 3, "problem": 1, "report": 3, "scope": 3, "version": 1,
+	"command": 1, "config": sdk.SchemaVersionConfig, "evidence": sdk.SchemaVersionEvidence,
+	"finding": sdk.SchemaVersionFinding, "location": sdk.SchemaVersionLocation,
+	"page": sdk.SchemaVersionPage, "problem": 1, "report": sdk.SchemaVersionReport,
+	"scope": sdk.SchemaVersionScope, "version": 1,
 }
 
 // An XName is one use of a plugin's name: an x- frontmatter key, scope

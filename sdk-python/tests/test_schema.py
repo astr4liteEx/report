@@ -21,11 +21,25 @@ def schema_path(file: str) -> Path | None:
     if file not in SHARED:
         return SCHEMAS / file
     root = Path(__file__).resolve().parents[2]
-    for rel in ("../../chainkit/schema", "../../../../../chainkit/schema"):
+    for rel in ("../chainkit/schema", "../../chainkit/schema", "../../../../../chainkit/schema"):
         path = (root / rel / file).resolve()
         if path.exists():
             return path
     return None
+
+
+VERSION_SCHEMAS: list[tuple[str, type[sdk.Wire]]] = [
+    ("finding.schema.json", sdk.Finding),
+    ("page.schema.json", sdk.Page),
+    ("scope.schema.json", sdk.ScopeRow),
+    ("config.schema.json", sdk.Config),
+    ("evidence.schema.json", sdk.Evidence),
+    ("report.schema.json", sdk.Report),
+    ("location.schema.json", sdk.Location),
+    ("problem.schema.json", sdk.Problem),
+    ("command.schema.json", sdk.Command),
+    ("version.schema.json", sdk.Version),
+]
 
 
 CHECKS: list[tuple[str, list[str], type[sdk.Wire]]] = [
@@ -78,6 +92,19 @@ class SchemasMatchTypes(unittest.TestCase):
                 # kinds are checked in chainkit, where zero values follow Go's rules.
                 if file not in SHARED:
                     self.assertEqual(sorted(cls().to_dict()), required)
+
+    def test_version_defaults_match_schema_consts(self) -> None:
+        """S18: the Python defaults agree with every published schema const."""
+        if not SCHEMAS.exists() or schema_path("problem.schema.json") is None:
+            self.skipTest("needs the report and chainkit repositories' schema folders")
+        for file, cls in VERSION_SCHEMAS:
+            with self.subTest(file):
+                where = schema_path(file)
+                assert where is not None
+                node: Any = json.loads(where.read_text(encoding="utf-8"))
+                const = node["properties"]["schema_version"]["const"]
+                field = next(f for f in dataclasses.fields(cls) if f.name == "schema_version")
+                self.assertEqual(field.default, const, f"{cls.__name__}.schema_version")
 
 
 if __name__ == "__main__":

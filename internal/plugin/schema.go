@@ -148,7 +148,10 @@ func Wanted(names []report.XName, installed []Plugin) []Plugin {
 	return out
 }
 
-// rptSchemas are report's own schemas by $id, decoded once.
+// rptSchemas are report's own schemas by $id, decoded once. The canonical
+// namespace is the historical rpt/ one (N10). The old report/ spelling that
+// the plugin protocol once advertised resolves as a compatibility alias for
+// the same resource, and its relative refs resolve inside that alias too.
 var rptSchemas = sync.OnceValues(func() (map[string]any, error) {
 	out := map[string]any{}
 	err := fs.WalkDir(schema.Files, ".", func(p string, d fs.DirEntry, err error) error {
@@ -163,13 +166,39 @@ var rptSchemas = sync.OnceValues(func() (map[string]any, error) {
 		if err != nil {
 			return fmt.Errorf("%s: %w", p, err)
 		}
-		if id, _ := v.(map[string]any)["$id"].(string); id != "" {
-			out[id] = v
+		m, ok := v.(map[string]any)
+		if !ok {
+			return nil
+		}
+		id, _ := m["$id"].(string)
+		if id == "" {
+			return nil
+		}
+		out[id] = v
+		if alias := reportAlias(id); alias != "" {
+			a := make(map[string]any, len(m))
+			for k, val := range m {
+				a[k] = val
+			}
+			a["$id"] = alias
+			out[alias] = a
 		}
 		return nil
 	})
 	return out, err
 })
+
+// reportAlias maps a canonical rpt/ schema $id to the historical report/
+// spelling that older documentation named.
+func reportAlias(id string) string {
+	const canonical = "https://github.com/astr4liteEx/rpt/schema/"
+	const alias = "https://github.com/astr4liteEx/report/schema/"
+	rest, ok := strings.CutPrefix(id, canonical)
+	if !ok {
+		return ""
+	}
+	return alias + rest
+}
 
 // Compile compiles one schema a plugin declares for name under noun.
 func Compile(plugin, noun, name string, doc jsontext.Value) (*jsonschema.Schema, error) {
