@@ -10,7 +10,7 @@
 <SP:12>
   COMMANDS<SP:2>
 <SP:12>
-    assemble                             Print the whole report as one record for renderers
+    assemble [--flags]                   Print the report record and warning problem records; --check refuses broken reports
     completion bash|zsh|fish|powershell  Print the shell completion script for bash, zsh, fish or powershell
     config [command]                     Get, set and unset the report config, plugin settings included
     evidence [command]                   Get, add, set, unset and remove the files findings and pages list and link; prune removes files nothing references
@@ -42,7 +42,7 @@
 <SP:12>
   COMMANDS<SP:2>
 <SP:12>
-    assemble                             Print the whole report as one record for renderers
+    assemble [--flags]                   Print the report record and warning problem records; --check refuses broken reports
     completion bash|zsh|fish|powershell  Print the shell completion script for bash, zsh, fish or powershell
     config [command]                     Get, set and unset the report config, plugin settings included
     evidence [command]                   Get, add, set, unset and remove the files findings and pages list and link; prune removes files nothing references
@@ -64,25 +64,56 @@
 
 === report assemble --help ===
 
-  Print the whole report as one record for renderers<SP:68>
+  Print the report record for renderers, then one warning problem record for each item<SP:34>
+  assembly left out, in report validate's problem order. The stream is total: a broken<SP:34>
+  finding, page, scope row or config leaves the rendered report incomplete instead of<SP:35>
+  stopping it, and the exit code stays 0.<SP:79>
+<SP:120>
+  With --check, run report validate's rules, plugin schemas included, before printing<SP:35>
+  anything. An error-level problem writes no report record: only those error problems<SP:35>
+  come out, in the same order, and the exit code is 1. Warning-level problems do not<SP:36>
+  refuse; the default total stream is printed, with a summary of what a renderer gets.<SP:34>
 <SP:9>
   USAGE<SP:2>
 <SP:9>
     report assemble [--flags]<SP:2>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    report assemble<SP:12>
+    report assemble --check<SP:4>
 <SP:9>
   FLAGS<SP:2>
 <SP:9>
+    --check    Refuse the report record when report validate would find an error-level problem: print those problems and exit 1
     -h --help  Help for assemble
     --json     Write JSON Lines even on a terminal
     --report   Report folder (default $REPORT_REPORT_DIR, then the nearest folder with report.yaml)
 
 === report help assemble ===
 
-  Print the whole report as one record for renderers<SP:68>
+  Print the report record for renderers, then one warning problem record for each item<SP:34>
+  assembly left out, in report validate's problem order. The stream is total: a broken<SP:34>
+  finding, page, scope row or config leaves the rendered report incomplete instead of<SP:35>
+  stopping it, and the exit code stays 0.<SP:79>
+<SP:120>
+  With --check, run report validate's rules, plugin schemas included, before printing<SP:35>
+  anything. An error-level problem writes no report record: only those error problems<SP:35>
+  come out, in the same order, and the exit code is 1. Warning-level problems do not<SP:36>
+  refuse; the default total stream is printed, with a summary of what a renderer gets.<SP:34>
 <SP:9>
   USAGE<SP:2>
 <SP:9>
-    report assemble<SP:2>
+    report assemble [--flags]<SP:2>
+<SP:12>
+  EXAMPLES<SP:2>
+<SP:12>
+    report assemble<SP:12>
+    report assemble --check<SP:4>
+<SP:9>
+  FLAGS<SP:2>
+<SP:9>
+    --check   Refuse the report record when report validate would find an error-level problem: print those problems and exit 1
 
 === report completion --help ===
 
@@ -1350,7 +1381,7 @@
 <SP:12>
   COMMANDS<SP:2>
 <SP:12>
-    assemble                             Print the whole report as one record for renderers
+    assemble [--flags]                   Print the report record and warning problem records; --check refuses broken reports
     completion bash|zsh|fish|powershell  Print the shell completion script for bash, zsh, fish or powershell
     config [command]                     Get, set and unset the report config, plugin settings included
     evidence [command]                   Get, add, set, unset and remove the files findings and pages list and link; prune removes files nothing references
