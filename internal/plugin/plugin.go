@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-// A Plugin is an report-<name> executable.
+// A Plugin is a report-<name> executable.
 type Plugin struct{ Name, Path string }
 
 var nameRE = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)

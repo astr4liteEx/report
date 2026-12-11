@@ -1,4 +1,4 @@
-# The report report format
+# The report format
 
 A report is a plain folder. report reads and checks it; nothing else is stored anywhere. `report new <dir>` starts one: it writes `report.yaml` with the defaults spelled out, a `scope.csv` holding only its header row, and empty `findings/` and `pages/`. It refuses a folder that isn't empty or that lies inside another report. `report new <dir> --like <report>` starts from another report instead: its `report.yaml` byte for byte and its `scope.csv` header, with no rows. `--with-pages` copies its `pages/` and `pages/evidence/` too, IDs kept; without it `pages/` starts empty while `pages` and `required_pages` stay in `report.yaml`, so `report validate` names the required pages still to write. [`testdata/fixture`](../testdata/fixture) is a filled-in example.
 

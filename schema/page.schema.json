@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/astr4liteEx/rpt/schema/page.schema.json",
-  "title": "rpt page record",
+  "title": "report page record",
   "description": "One page of report-level prose, such as an executive summary: a file in pages/. Unknown frontmatter keys appear as extra members. Schema version 3.",
   "type": "object",
   "properties": {
@@ -16,14 +16,14 @@
     "id": {
       "type": "string",
       "pattern": "^P-[0-9]{3,}$",
-      "description": "Page ID; assigned by rpt page add when absent."
+      "description": "Page ID; assigned by report page add when absent."
     },
     "title": {
       "type": "string"
     },
     "path": {
       "type": "string",
-      "description": "The page file, relative to the report root. rpt page add ignores it."
+      "description": "The page file, relative to the report root. report page add ignores it."
     },
     "body": {
       "type": "string",
@@ -41,7 +41,7 @@
       "items": {
         "$ref": "finding.schema.json#/$defs/asset"
       },
-      "description": "Set by rpt page get --assets; read by rpt page add, as for a finding."
+      "description": "Set by report page get --assets; read by report page add, as for a finding."
     },
     "rev": {
       "type": "string",

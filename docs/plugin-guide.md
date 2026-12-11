@@ -1,6 +1,6 @@
-# Building an report plugin
+# Building a report plugin
 
-Steps for building or changing an report plugin, in any language. The rules a plugin follows are in [`docs/plugin-protocol.md`](plugin-protocol.md); read it first and keep it open, since every step below applies it. Record shapes are in [`schema/`](../schema).
+Steps for building or changing a report plugin, in any language. The rules a plugin follows are in [`docs/plugin-protocol.md`](plugin-protocol.md); read it first and keep it open, since every step below applies it. Record shapes are in [`schema/`](../schema).
 
 The linked shared protocol is the target for the rebuild. The existing report
 implementation and SDKs may not yet meet every rule.
@@ -15,7 +15,7 @@ Decide what the plugin is, since that decides which protocol sections bind it:
 - **Renderer**: reads records such as `$REPORT_BIN assemble` and writes a document to a given place. `assemble` starts with the `report` record but may follow it with warning `problem` records; read every record, take the `report` one, and pass or ignore warnings rather than treating one as the report. `assemble --check` refuses an error-level report with problems and exit 1, no report record; otherwise it prints the default stream and a summary of what a renderer would get. Checks `schema_version`. Records key sections by fixed key (`remediation`), not heading; a renderer printing headings takes this report's from the report record's `sections`, so it needs only stdin, after a redaction filter too.
 - **Checker**: emits `problem` records under its own rule names, each with `command` set to its own name, located with `$REPORT_BIN finding get --json --lines`, which also gives each finding file's absolute path (`lines.file`) for loading the whole file.
 
-Done when the plugin has a command name that is not an report built-in (`report help --json | jq -r 'select(.source=="builtin").name'` lists them) and a one-line summary.
+Done when the plugin has a command name that is not a report built-in (`report help --json | jq -r 'select(.source=="builtin").name'` lists them) and a one-line summary.
 
 ## 2. Write `--describe`
 

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/astr4liteEx/rpt/schema/evidence.schema.json",
-  "title": "rpt evidence record",
-  "description": "One reference a finding or page makes to an evidence file, from its evidence list or a link in its text, as rpt evidence get emits it; with --orphans, also each file in findings/evidence/ or pages/evidence/ that nothing references, which has no owner, ref or source. rpt evidence add reads records with a file member: the file to add. Schema version 3.",
+  "title": "report evidence record",
+  "description": "One reference a finding or page makes to an evidence file, from its evidence list or a link in its text, as report evidence get emits it; with --orphans, also each file in findings/evidence/ or pages/evidence/ that nothing references, which has no owner, ref or source. report evidence add reads records with a file member: the file to add. Schema version 3.",
   "type": "object",
   "properties": {
     "kind": {

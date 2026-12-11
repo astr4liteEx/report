@@ -1,4 +1,4 @@
-// Package schema holds rpt's published JSON Schemas, so rpt can resolve a
+// Package schema holds report's published JSON Schemas, so report can resolve a
 // plugin schema's $ref to one of them from memory.
 package schema
 

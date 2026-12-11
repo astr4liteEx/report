@@ -1,5 +1,5 @@
-// Command report defines and enforces the report report format over a plain
-// folder, and hands every command it doesn't know to an report-<command>
+// Command report defines and enforces the report format over a plain
+// folder, and hands every command it doesn't know to a report-<command>
 // plugin.
 package main
 
@@ -294,7 +294,7 @@ func hasArg(args []string, want string) bool {
 func (e *env) tool() *ckcli.Tool {
 	builtins := e.commands()
 	for _, c := range builtins {
-		c.GroupID = "builtin"
+		c.GroupID = builtinGroup(c.Name())
 		e.wireCommand(c)
 	}
 	commands := append(builtins, e.pluginCommands()...)
@@ -331,7 +331,16 @@ func (e *env) globals(root *cobra.Command) {
 	}
 	root.PersistentFlags().StringVar(&e.reportFlag, "report", e.reportFlag, "Report folder (default $REPORT_REPORT_DIR, then the nearest folder with report.yaml)")
 	root.RegisterFlagCompletionFunc("report", cobra.FixedCompletions(nil, cobra.ShellCompDirectiveFilterDirs))
-	root.AddGroup(&cobra.Group{ID: "builtin", Title: "Commands"}, &cobra.Group{ID: "plugin", Title: "Plugin commands"})
+	root.AddGroup(
+		&cobra.Group{ID: "start", Title: "Start"},
+		&cobra.Group{ID: "finding", Title: "Findings"},
+		&cobra.Group{ID: "page", Title: "Pages"},
+		&cobra.Group{ID: "scope", Title: "Scope"},
+		&cobra.Group{ID: "evidence", Title: "Evidence"},
+		&cobra.Group{ID: "check", Title: "Check and assemble"},
+		&cobra.Group{ID: "setup", Title: "Setup"},
+		&cobra.Group{ID: "plugin", Title: "Plugin commands"},
+	)
 }
 
 // pluginCommands are the report-<name> plugins on PATH as cobra entries, so
@@ -452,6 +461,21 @@ func commandName(c *cobra.Command) string {
 // first, so no plugin can shadow one.
 func isBuiltin(name string) bool {
 	return slices.Contains(builtinNames, name)
+}
+
+// builtinGroup puts each built-in under the task a person starts from in
+// report --help. Command names do not change.
+func builtinGroup(name string) string {
+	groups := map[string]string{
+		"new": "start", "ls": "start",
+		"finding":  "finding",
+		"page":     "page",
+		"scope":    "scope",
+		"evidence": "evidence",
+		"validate": "check", "assemble": "check", "table": "check",
+		"config": "setup", "completion": "setup", "help": "setup", "version": "setup",
+	}
+	return groups[name]
 }
 
 var builtinNames = []string{"assemble", "completion", "config", "evidence", "finding", "help", "ls", "new", "page", "scope", "table", "validate", "version"}
