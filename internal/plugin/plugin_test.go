@@ -82,7 +82,7 @@ func TestDescribeCaches(t *testing.T) {
 	count := filepath.Join(dir, "count")
 	p := script(t, dir, "tag", `echo x >> `+count+`; echo '{"summary":"tag"}'`)
 	d := &Describer{Env: os.Environ(), CacheFile: filepath.Join(dir, "cache", "describe.json")}
-	ps := []Plugin{{"tag", p}}
+	ps := []Plugin{{Name: "tag", Path: p}}
 	for range 2 {
 		a := d.Describe(ps)["tag"]
 		if a.Err != nil || a.Desc.Summary != "tag" {
@@ -105,14 +105,14 @@ func TestDescribeTimesOut(t *testing.T) {
 	p := script(t, t.TempDir(), "slow", "sleep 5")
 	d := &Describer{Env: os.Environ(), Timeout: 100 * time.Millisecond}
 	start := time.Now()
-	a := d.Describe([]Plugin{{"slow", p}})["slow"]
+	a := d.Describe([]Plugin{{Name: "slow", Path: p}})["slow"]
 	if a.Err == nil || !strings.Contains(a.Err.Error(), "timed out") || time.Since(start) > 2*time.Second {
 		t.Errorf("answer %+v after %v", a, time.Since(start))
 	}
 }
 
 func TestCheckSchemas(t *testing.T) {
-	installed := []Plugin{{"api", "/x"}, {"api-export", "/y"}, {"gone", "/z"}}
+	installed := []Plugin{{Name: "api", Path: "/x"}, {Name: "api-export", Path: "/y"}, {Name: "gone", Path: "/z"}}
 	answers := map[string]Answer{
 		"api-export": {Desc: descWith(`{"finding":{"x-api-export-id":{"type":"integer"},"x-other":{"type":"string"}},"config":{"type":"object","required":["url"]}}`)},
 		"api":        {Desc: descWith(`{"finding":{"x-api":{"$ref":"other.json"}}}`)},
@@ -154,7 +154,7 @@ func TestDescribeManyAtOnce(t *testing.T) {
 	dir := t.TempDir()
 	var ps []Plugin
 	for _, n := range []string{"a", "b", "c", "d"} {
-		ps = append(ps, Plugin{n, script(t, dir, n, `echo '{"summary":"`+n+`"}'`)})
+		ps = append(ps, Plugin{Name: n, Path: script(t, dir, n, `echo '{"summary":"`+n+`"}'`)})
 	}
 	d := &Describer{Env: os.Environ(), CacheFile: filepath.Join(dir, "cache.json")}
 	for range 2 {

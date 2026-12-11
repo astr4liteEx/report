@@ -19,6 +19,15 @@ Follow the shared dispatch and discovery rules in CLI style §6.2. report's
 `help` lists a shadowed plugin with `shadowed: true`. The shared `command`
 record uses `source: "extension"` for a plugin.
 
+## Trust
+
+A plugin is trusted code, not data. report runs it with your own permissions
+and does not sandbox it; `report help` and `report validate` run a plugin's
+`--describe` code too. An incompatible plugin is hidden or warned about, but
+that is compatibility, not a security boundary. `report help` states this and
+`report <plugin>` warns once before it runs. Install and run only plugins you
+trust.
+
 ## Environment
 
 Set when report starts the plugin. A plugin runs without any of them: started directly, it falls back as shown.

@@ -5,6 +5,10 @@
   <ESC>[mAny other command runs the report-<command><ESC>[m<SP:5>
   <ESC>[mplugin on PATH; 'report help' lists every<ESC>[m<SP:7>
   <ESC>[mcommand.<ESC>[m<SP:40>
+  <ESC>[m<ESC>[m<SP:48>
+  <ESC>[mExtensions, plugins and chain packs are trusted<ESC>[m<SP:1>
+  <ESC>[mcode: they run with your permissions. No sandbox<ESC>[m
+  <ESC>[mis claimed; install and run only code you trust.<ESC>[m
 <SP:9>
   <ESC>[1mUSAGE<ESC>[m<SP:2>
 <SP:9>
@@ -56,6 +60,9 @@
   <ESC>[37m<ESC>[m<SP:78>
   <ESC>[37mAny other command runs the report-<command> plugin on PATH; 'report help'<ESC>[m<SP:5>
   <ESC>[37mlists every command.<ESC>[m<SP:58>
+  <ESC>[37m<ESC>[m<SP:78>
+  <ESC>[37mExtensions, plugins and chain packs are trusted code: they run with your<ESC>[m<SP:6>
+  <ESC>[37mpermissions. No sandbox is claimed; install and run only code you trust.<ESC>[m<SP:6>
 <SP:9>
   <ESC>[1;34mUSAGE<ESC>[m<SP:2>
 <SP:9>
@@ -106,6 +113,9 @@
   <ESC>[mWrite penetration-test reports as plain files.<ESC>[m<SP:72>
   <ESC>[m<ESC>[m<SP:118>
   <ESC>[mAny other command runs the report-<command> plugin on PATH; 'report help' lists every command.<ESC>[m<SP:24>
+  <ESC>[m<ESC>[m<SP:118>
+  <ESC>[mExtensions, plugins and chain packs are trusted code: they run with your permissions. No sandbox is claimed; install<ESC>[m<SP:2>
+  <ESC>[mand run only code you trust.<ESC>[m<SP:90>
 <SP:9>
   <ESC>[1mUSAGE<ESC>[m<SP:2>
 <SP:9>
@@ -202,6 +212,9 @@
   <ESC>[37moutput: records<ESC>[m<SP:63>
   <ESC>[37mroles: filter<ESC>[m<SP:65>
   <ESC>[37mplugin: /proc/self/cwd/plugins/report-tag<ESC>[m<SP:37>
+  <ESC>[37m<ESC>[m<SP:78>
+  <ESC>[37mExtensions, plugins and chain packs are trusted code: they run with your<ESC>[m<SP:6>
+  <ESC>[37mpermissions. No sandbox is claimed; install and run only code you trust.<ESC>[m<SP:6>
 <SP:9>
   <ESC>[1;34mUSAGE<ESC>[m<SP:2>
 <SP:9>

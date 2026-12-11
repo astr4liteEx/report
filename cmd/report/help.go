@@ -10,6 +10,7 @@ import (
 	"github.com/spf13/cobra"
 
 	ckcli "github.com/astr4liteEx/chainkit/cli"
+	"github.com/astr4liteEx/chainkit/extension"
 	ckterm "github.com/astr4liteEx/chainkit/term"
 	"github.com/astr4liteEx/report/internal/plugin"
 	"github.com/astr4liteEx/report/internal/report"
@@ -157,6 +158,13 @@ func (e *env) runPlugin(name string, args []string) int {
 	if a.Err == nil && e.tablesFor(a.Desc, args) {
 		return e.pluginTables(p, args, d.Env)
 	}
+	if !e.trusted[name] {
+		if e.trusted == nil {
+			e.trusted = map[string]bool{}
+		}
+		e.trusted[name] = true
+		fmt.Fprintf(e.stderr, "report: warning: %s is a plugin on PATH; %s\n", ckterm.CleanLine(name), extension.Trust)
+	}
 	code, err := plugin.Exec(p, args, d.Env)
 	if err != nil {
 		e.log.Error(fmt.Sprintf("plugin %s: %v", name, err))
@@ -190,7 +198,7 @@ func (e *env) pluginHelp(root *cobra.Command, r sdk.Command) error {
 		about = append(about, "roles: "+ckterm.CleanLine(strings.Join(r.Roles, ", ")))
 	}
 	about = append(about, "plugin: "+ckterm.CleanLine(r.Path))
-	long += "\n\n" + strings.Join(about, "\n")
+	long += "\n\n" + strings.Join(about, "\n") + "\n\n" + extension.Trust
 	usage := ckterm.CleanLine(r.Usage)
 	if usage == "" {
 		usage = "report " + r.Name + " [args]"

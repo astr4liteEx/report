@@ -3,6 +3,9 @@
   Write penetration-test reports as plain files.<SP:72>
 <SP:120>
   Any other command runs the report-<command> plugin on PATH; 'report help' lists every command.<SP:24>
+<SP:120>
+  Extensions, plugins and chain packs are trusted code: they run with your permissions. No sandbox is claimed; install<SP:2>
+  and run only code you trust.<SP:90>
 <SP:9>
   USAGE<SP:2>
 <SP:9>
@@ -53,6 +56,9 @@
   Write penetration-test reports as plain files.<SP:72>
 <SP:120>
   Any other command runs the report-<command> plugin on PATH; 'report help' lists every command.<SP:24>
+<SP:120>
+  Extensions, plugins and chain packs are trusted code: they run with your permissions. No sandbox is claimed; install<SP:2>
+  and run only code you trust.<SP:90>
 <SP:9>
   USAGE<SP:2>
 <SP:9>
@@ -1444,6 +1450,9 @@
   Write penetration-test reports as plain files.<SP:72>
 <SP:120>
   Any other command runs the report-<command> plugin on PATH; 'report help' lists every command.<SP:24>
+<SP:120>
+  Extensions, plugins and chain packs are trusted code: they run with your permissions. No sandbox is claimed; install<SP:2>
+  and run only code you trust.<SP:90>
 <SP:9>
   USAGE<SP:2>
 <SP:9>
@@ -1502,6 +1511,9 @@
   output: records<SP:103>
   roles: filter<SP:105>
   plugin: /proc/self/cwd/plugins/report-tag<SP:77>
+<SP:120>
+  Extensions, plugins and chain packs are trusted code: they run with your permissions. No sandbox is claimed; install<SP:2>
+  and run only code you trust.<SP:90>
 <SP:9>
   USAGE<SP:2>
 <SP:9>
@@ -1516,6 +1528,9 @@
   A minimal plugin<SP:102>
 <SP:120>
   plugin: /proc/self/cwd/plugins/report-minimal<SP:73>
+<SP:120>
+  Extensions, plugins and chain packs are trusted code: they run with your permissions. No sandbox is claimed; install<SP:2>
+  and run only code you trust.<SP:90>
 <SP:9>
   USAGE<SP:2>
 <SP:9>
