@@ -335,6 +335,11 @@ func (e *env) scopeMatch() *cobra.Command {
 					}
 					continue
 				}
+				if p := versionProblem(rec); p != nil {
+					ps = append(ps, *p)
+					failed = true
+					continue
+				}
 				var f sdk.Finding
 				if err := json.Unmarshal(rec.Raw, &f); err != nil {
 					ps = append(ps, report.Problem{Path: report.StreamPath, Line: rec.Line, Rule: ruleInput, Level: report.Error, Message: "finding: " + err.Error()})

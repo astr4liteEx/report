@@ -21,11 +21,47 @@ import (
 
 // Rules for problems that aren't validate's.
 const (
-	ruleExists = "exists" // an ID or file that isn't there
-	ruleInput  = "input"  // a stdin line that isn't a record report can use
-	ruleRev    = "rev"    // the thing changed since the caller read it
-	ruleWrite  = "write"  // the write would break the report; nothing was written
+	ruleExists  = "exists"  // an ID or file that isn't there
+	ruleInput   = "input"   // a stdin line that isn't a record report can use
+	ruleRecords = "records" // the record count does not match the expected one
+	ruleRev     = "rev"     // the thing changed since the caller read it
+	ruleVersion = "version" // a record kind version report does not know
+	ruleWrite   = "write"   // the write would break the report; nothing was written
 )
+
+// knownVersions are the kind versions this report can use. A missing version
+// is the historical report shape and stays accepted; an explicit other
+// version is refused before a command acts on the record.
+var knownVersions = map[string]int{
+	sdk.KindFinding:  sdk.SchemaVersionFinding,
+	sdk.KindPage:     sdk.SchemaVersionPage,
+	sdk.KindScope:    sdk.SchemaVersionScope,
+	sdk.KindConfig:   sdk.SchemaVersionConfig,
+	sdk.KindEvidence: sdk.SchemaVersionEvidence,
+	sdk.KindReport:   sdk.SchemaVersionReport,
+	sdk.KindLocation: sdk.SchemaVersionLocation,
+	"problem":        1,
+	"command":        1,
+	"version":        1,
+}
+
+// versionProblem refuses a known kind whose explicit schema_version is not
+// the one this report knows. It returns nil for an absent version and for a
+// kind report does not own.
+func versionProblem(rec sdk.Rec) *report.Problem {
+	var head struct {
+		SchemaVersion int `json:"schema_version"`
+	}
+	if json.Unmarshal(rec.Raw, &head) != nil || head.SchemaVersion == 0 {
+		return nil
+	}
+	want, ok := knownVersions[rec.Kind]
+	if !ok || head.SchemaVersion == want {
+		return nil
+	}
+	return &report.Problem{Path: report.StreamPath, Line: rec.Line, Rule: ruleVersion, Level: report.Error,
+		Message: fmt.Sprintf("%s schema_version %d is not known to this report (%d)", rec.Kind, head.SchemaVersion, want)}
+}
 
 // problem reports p both ways: a line on stderr, and a record on stdout
 // unless stdout shows tables.
@@ -122,6 +158,10 @@ func (e *env) readStdin() ([]sdk.Rec, error) {
 			continue
 		case err != nil:
 			return nil, err
+		}
+		if p := versionProblem(rec); p != nil {
+			bad = append(bad, *p)
+			continue
 		}
 		recs = append(recs, rec)
 		if rec.Kind == "problem" {
