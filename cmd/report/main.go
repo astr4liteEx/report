@@ -18,6 +18,7 @@ import (
 	"github.com/spf13/cobra"
 
 	ckcli "github.com/astr4liteEx/chainkit/cli"
+	"github.com/astr4liteEx/chainkit/extension"
 	ckterm "github.com/astr4liteEx/chainkit/term"
 	"github.com/astr4liteEx/report/internal/cli"
 	"github.com/astr4liteEx/report/internal/plugin"
@@ -39,8 +40,9 @@ type env struct {
 	json           bool                // --json
 	command        string              // the command running, "scope match"
 	out            *cli.Output
-	err            error // what the command running returned
-	pluginCode     int   // a plugin's exit code, when one ran
+	err            error           // what the command running returned
+	pluginCode     int             // a plugin's exit code, when one ran
+	trusted        map[string]bool // plugins already warned about
 }
 
 // The ways a command fails, each with its exit code. Anything else is a
@@ -301,7 +303,7 @@ func (e *env) tool() *ckcli.Tool {
 	t := &ckcli.Tool{
 		Name:           "report",
 		Summary:        "Write penetration-test reports as plain files",
-		Long:           "Write penetration-test reports as plain files.\n\nAny other command runs the report-<command> plugin on PATH; 'report help' lists every command.",
+		Long:           "Write penetration-test reports as plain files.\n\nAny other command runs the report-<command> plugin on PATH; 'report help' lists every command.\n\n" + extension.Trust,
 		Version:        rptVersion(),
 		Format:         report.FormatVersion,
 		SchemaVersions: report.SchemaVersions,

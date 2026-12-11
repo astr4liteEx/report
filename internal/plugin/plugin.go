@@ -1,84 +1,35 @@
-// Package plugin finds, describes and runs report-<name> executables on
-// PATH, and checks the x- names in a report against the schemas plugins
-// declare for them.
+// Package plugin is report's adapter over the shared extension host. It
+// finds and describes report-<name> executables through chainkit/extension,
+// and adds report's own environment, table and schema rules.
 package plugin
 
 import (
-	"errors"
-	"os"
 	"path/filepath"
-	"regexp"
-	"slices"
 	"strings"
+
+	"github.com/astr4liteEx/chainkit/extension"
 )
 
-// A Plugin is a report-<name> executable.
-type Plugin struct{ Name, Path string }
+// A Plugin is a report-<name> executable. It is the shared extension type.
+type Plugin = extension.Extension
 
-var nameRE = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
-
-// ValidName reports whether name can name a plugin: lower-case letters,
-// digits and dashes. Anything else, a / above all, is never looked up.
-func ValidName(name string) bool { return nameRE.MatchString(name) }
+// ValidName reports whether name can name a plugin.
+func ValidName(name string) bool { return extension.ValidName(name) }
 
 // ErrNotFound is a plugin name with no report-<name> on PATH.
-var ErrNotFound = errors.New("no such plugin")
+var ErrNotFound = extension.ErrNotFound
 
-// Discover lists the plugins on pathList (a PATH value), sorted by name.
-// The first of a name in PATH order wins, as in a shell. Empty and
-// relative PATH entries are skipped.
+// Discover lists the plugins on pathList, sorted by name. The first of a name
+// in PATH order wins, as in a shell. Empty and relative PATH entries are
+// skipped; a .exe suffix names the same plugin.
 func Discover(pathList string) []Plugin {
-	seen := map[string]bool{}
-	var out []Plugin
-	for _, dir := range dirs(pathList) {
-		ents, err := os.ReadDir(dir)
-		if err != nil {
-			continue
-		}
-		for _, e := range ents {
-			name, ok := strings.CutPrefix(strings.TrimSuffix(e.Name(), ".exe"), "report-")
-			if !ok || !ValidName(name) || seen[name] {
-				continue
-			}
-			p := filepath.Join(dir, e.Name())
-			if executable(p) {
-				seen[name] = true
-				out = append(out, Plugin{name, p})
-			}
-		}
-	}
-	slices.SortFunc(out, func(a, b Plugin) int { return strings.Compare(a.Name, b.Name) })
-	return out
+	ps, _ := extension.Discover("report", pathList)
+	return ps
 }
 
 // Lookup finds one plugin on pathList.
 func Lookup(pathList, name string) (Plugin, error) {
-	if !ValidName(name) {
-		return Plugin{}, ErrNotFound
-	}
-	for _, dir := range dirs(pathList) {
-		for _, file := range []string{"report-" + name, "report-" + name + ".exe"} {
-			if p := filepath.Join(dir, file); executable(p) {
-				return Plugin{name, p}, nil
-			}
-		}
-	}
-	return Plugin{}, ErrNotFound
-}
-
-func dirs(pathList string) []string {
-	var out []string
-	for _, d := range filepath.SplitList(pathList) {
-		if d != "" && filepath.IsAbs(d) {
-			out = append(out, d)
-		}
-	}
-	return out
-}
-
-func executable(p string) bool {
-	info, err := os.Stat(p) // follows symlinks
-	return err == nil && info.Mode().IsRegular() && (info.Mode().Perm()&0o111 != 0 || filepath.Ext(p) == ".exe")
+	return extension.Lookup("report", pathList, name)
 }
 
 // Env is environ with what plugins may read set: REPORT_BIN (self, so a
