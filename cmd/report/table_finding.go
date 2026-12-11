@@ -66,6 +66,11 @@ func (e *env) findingTable() error {
 			}
 			continue
 		}
+		if p := versionProblem(rec); p != nil {
+			ps = append(ps, *p)
+			failed = true
+			continue
+		}
 		var finding map[string]any
 		if err := json.Unmarshal(rec.Raw, &finding); err != nil {
 			ps = append(ps, report.Problem{Path: report.StreamPath, Line: rec.Line, Rule: ruleInput, Level: report.Error, Message: "finding: " + err.Error()})

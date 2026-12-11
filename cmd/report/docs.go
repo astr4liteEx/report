@@ -112,6 +112,7 @@ func (e *env) docAdd(k *report.Kind) *cobra.Command {
 	var w writeFlags
 	var title, severity, id string
 	var targets []string
+	var expectRecords int
 	finding := k == report.FindingKind
 	c := &cobra.Command{
 		Use:   "add",
@@ -126,7 +127,10 @@ func (e *env) docAdd(k *report.Kind) *cobra.Command {
 						return usagef("--%s goes with --title", f)
 					}
 				}
-				return e.addFromStdin(k, &w)
+				return e.addFromStdin(k, &w, expectRecords)
+			}
+			if cmd.Flags().Changed("expect-records") {
+				return usagef("--expect-records reads stdin; it goes without --title")
 			}
 			if finding && severity == "" {
 				return usagef("--title needs --severity")
@@ -155,15 +159,20 @@ func (e *env) docAdd(k *report.Kind) *cobra.Command {
 		c.RegisterFlagCompletionFunc("target", e.completeScopeIDs)
 	}
 	c.Flags().StringVar(&id, "id", "", fmt.Sprintf("The %s's ID (with --title); default: the next free one", k.Name))
+	c.Flags().IntVar(&expectRecords, "expect-records", 0, "Refuse the batch unless stdin has this many non-blank records; detects a producer that stopped early")
 	addWriteFlags(c, &w, false)
 	return c
 }
 
 // addFromStdin adds the records of kind k on stdin; others pass through.
-func (e *env) addFromStdin(k *report.Kind, w *writeFlags) error {
+func (e *env) addFromStdin(k *report.Kind, w *writeFlags, expectRecords int) error {
 	recs, err := e.readStdin()
 	if err != nil {
 		return err
+	}
+	if expectRecords > 0 && len(recs) != expectRecords {
+		return e.problems([]report.Problem{{Path: report.StreamPath, Rule: ruleRecords, Level: report.Error,
+			Message: fmt.Sprintf("expected %d records, read %d; the producer may have stopped early, or pass --expect-records with the count you meant", expectRecords, len(recs))}})
 	}
 	return e.write(w, nil, func(b *batch) error {
 		for _, rec := range recs {

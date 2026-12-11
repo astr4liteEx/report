@@ -176,14 +176,15 @@
 <SP:9>
   <ESC>[1;34mFLAGS<ESC>[m<SP:2>
 <SP:9>
-    <ESC>[35m--dry-run<ESC>[m   <ESC>[37mCheck the write and print what it would give, and write nothing<ESC>[m
-    <ESC>[35m-h --help<ESC>[m   <ESC>[37mHelp for add<ESC>[m
-    <ESC>[35m--id<ESC>[m        <ESC>[37mThe finding's ID (with --title); default: the next free one<ESC>[m
-    <ESC>[35m--json<ESC>[m      <ESC>[37mWrite JSON Lines even on a terminal<ESC>[m
-    <ESC>[35m--report<ESC>[m    <ESC>[37mReport folder (default $REPORT_REPORT_DIR, then the nearest folder with report.yaml)<ESC>[m
-    <ESC>[35m--severity<ESC>[m  <ESC>[37mThe finding's severity (with --title)<ESC>[m
-    <ESC>[35m--target<ESC>[m    <ESC>[37mA target: a scope ID, or a map like '{scope: S-20, host: 10.0.1.5, port: 22}' (with --title; repeatable)<ESC>[m
-    <ESC>[35m--title<ESC>[m     <ESC>[37mWrite one finding with this title instead of reading stdin<ESC>[m
+    <ESC>[35m--dry-run<ESC>[m         <ESC>[37mCheck the write and print what it would give, and write nothing<ESC>[m
+    <ESC>[35m--expect-records<ESC>[m  <ESC>[37mRefuse the batch unless stdin has this many non-blank records; detects a producer that stopped early<ESC>[m
+    <ESC>[35m-h --help<ESC>[m         <ESC>[37mHelp for add<ESC>[m
+    <ESC>[35m--id<ESC>[m              <ESC>[37mThe finding's ID (with --title); default: the next free one<ESC>[m
+    <ESC>[35m--json<ESC>[m            <ESC>[37mWrite JSON Lines even on a terminal<ESC>[m
+    <ESC>[35m--report<ESC>[m          <ESC>[37mReport folder (default $REPORT_REPORT_DIR, then the nearest folder with report.yaml)<ESC>[m
+    <ESC>[35m--severity<ESC>[m        <ESC>[37mThe finding's severity (with --title)<ESC>[m
+    <ESC>[35m--target<ESC>[m          <ESC>[37mA target: a scope ID, or a map like '{scope: S-20, host: 10.0.1.5, port: 22}' (with --title; repeatable)<ESC>[m
+    <ESC>[35m--title<ESC>[m           <ESC>[37mWrite one finding with this title instead of reading stdin<ESC>[m
 
 === scope match, no color ===
 

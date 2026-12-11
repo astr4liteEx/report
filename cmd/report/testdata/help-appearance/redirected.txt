@@ -911,14 +911,15 @@
 <SP:9>
   FLAGS<SP:2>
 <SP:9>
-    --dry-run   Check the write and print what it would give, and write nothing
-    -h --help   Help for add
-    --id        The finding's ID (with --title); default: the next free one
-    --json      Write JSON Lines even on a terminal
-    --report    Report folder (default $REPORT_REPORT_DIR, then the nearest folder with report.yaml)
-    --severity  The finding's severity (with --title)
-    --target    A target: a scope ID, or a map like '{scope: S-20, host: 10.0.1.5, port: 22}' (with --title; repeatable)
-    --title     Write one finding with this title instead of reading stdin
+    --dry-run         Check the write and print what it would give, and write nothing
+    --expect-records  Refuse the batch unless stdin has this many non-blank records; detects a producer that stopped early
+    -h --help         Help for add
+    --id              The finding's ID (with --title); default: the next free one
+    --json            Write JSON Lines even on a terminal
+    --report          Report folder (default $REPORT_REPORT_DIR, then the nearest folder with report.yaml)
+    --severity        The finding's severity (with --title)
+    --target          A target: a scope ID, or a map like '{scope: S-20, host: 10.0.1.5, port: 22}' (with --title; repeatable)
+    --title           Write one finding with this title instead of reading stdin
 
 === report help finding add ===
 
@@ -935,11 +936,12 @@
 <SP:9>
   FLAGS<SP:2>
 <SP:9>
-    --dry-run   Check the write and print what it would give, and write nothing
-    --id        The finding's ID (with --title); default: the next free one
-    --severity  The finding's severity (with --title)
-    --target    A target: a scope ID, or a map like '{scope: S-20, host: 10.0.1.5, port: 22}' (with --title; repeatable)
-    --title     Write one finding with this title instead of reading stdin
+    --dry-run         Check the write and print what it would give, and write nothing
+    --expect-records  Refuse the batch unless stdin has this many non-blank records; detects a producer that stopped early
+    --id              The finding's ID (with --title); default: the next free one
+    --severity        The finding's severity (with --title)
+    --target          A target: a scope ID, or a map like '{scope: S-20, host: 10.0.1.5, port: 22}' (with --title; repeatable)
+    --title           Write one finding with this title instead of reading stdin
 
 === report finding set --help ===
 
@@ -1114,12 +1116,13 @@
 <SP:9>
   FLAGS<SP:2>
 <SP:9>
-    --dry-run  Check the write and print what it would give, and write nothing
-    -h --help  Help for add
-    --id       The page's ID (with --title); default: the next free one
-    --json     Write JSON Lines even on a terminal
-    --report   Report folder (default $REPORT_REPORT_DIR, then the nearest folder with report.yaml)
-    --title    Write one page with this title instead of reading stdin
+    --dry-run         Check the write and print what it would give, and write nothing
+    --expect-records  Refuse the batch unless stdin has this many non-blank records; detects a producer that stopped early
+    -h --help         Help for add
+    --id              The page's ID (with --title); default: the next free one
+    --json            Write JSON Lines even on a terminal
+    --report          Report folder (default $REPORT_REPORT_DIR, then the nearest folder with report.yaml)
+    --title           Write one page with this title instead of reading stdin
 
 === report help page add ===
 
@@ -1136,9 +1139,10 @@
 <SP:9>
   FLAGS<SP:2>
 <SP:9>
-    --dry-run  Check the write and print what it would give, and write nothing
-    --id       The page's ID (with --title); default: the next free one
-    --title    Write one page with this title instead of reading stdin
+    --dry-run         Check the write and print what it would give, and write nothing
+    --expect-records  Refuse the batch unless stdin has this many non-blank records; detects a producer that stopped early
+    --id              The page's ID (with --title); default: the next free one
+    --title           Write one page with this title instead of reading stdin
 
 === report page set --help ===
 
