@@ -12,7 +12,7 @@
 <SP:12>
   <ESC>[1mCOMMANDS<ESC>[m<SP:2>
 <SP:12>
-    <ESC>[massemble<ESC>[m                             <ESC>[mPrint the whole report as one record for renderers<ESC>[m
+    <ESC>[massemble<ESC>[m [--flags]                   <ESC>[mPrint the report record and warning problem records; --check refuses broken reports<ESC>[m
     <ESC>[mcompletion bash|zsh|fish|powershell<ESC>[m  <ESC>[mPrint the shell completion script for bash, zsh, fish or powershell<ESC>[m
     <ESC>[mconfig<ESC>[m [command]                     <ESC>[mGet, set and unset the report config, plugin settings included<ESC>[m
     <ESC>[mevidence<ESC>[m [command]                   <ESC>[mGet, add, set, unset and remove the files findings and pages list and link; prune removes files nothing references<ESC>[m
@@ -45,7 +45,7 @@
 <SP:12>
   <ESC>[1;34mCOMMANDS<ESC>[m<SP:2>
 <SP:12>
-    <ESC>[36massemble<ESC>[m                             <ESC>[37mPrint the whole report as one record for renderers<ESC>[m
+    <ESC>[36massemble<ESC>[m [--flags]                   <ESC>[37mPrint the report record and warning problem records; --check refuses broken reports<ESC>[m
     <ESC>[36mcompletion bash|zsh|fish|powershell<ESC>[m  <ESC>[37mPrint the shell completion script for bash, zsh, fish or powershell<ESC>[m
     <ESC>[36mconfig<ESC>[m [command]                     <ESC>[37mGet, set and unset the report config, plugin settings included<ESC>[m
     <ESC>[36mevidence<ESC>[m [command]                   <ESC>[37mGet, add, set, unset and remove the files findings and pages list and link; prune removes files nothing references<ESC>[m
@@ -77,7 +77,7 @@
 <SP:12>
   <ESC>[1mCOMMANDS<ESC>[m<SP:2>
 <SP:12>
-    <ESC>[massemble<ESC>[m                             <ESC>[mPrint the whole report as one record for renderers<ESC>[m
+    <ESC>[massemble<ESC>[m [--flags]                   <ESC>[mPrint the report record and warning problem records; --check refuses broken reports<ESC>[m
     <ESC>[mcompletion bash|zsh|fish|powershell<ESC>[m  <ESC>[mPrint the shell completion script for bash, zsh, fish or powershell<ESC>[m
     <ESC>[mconfig<ESC>[m [command]                     <ESC>[mGet, set and unset the report config, plugin settings included<ESC>[m
     <ESC>[mevidence<ESC>[m [command]                   <ESC>[mGet, add, set, unset and remove the files findings and pages list and link; prune removes files nothing references<ESC>[m
@@ -161,7 +161,7 @@
 <ESC>[m╭<ESC>[m<ESC>[m────────────<ESC>[m<ESC>[m┬<ESC>[m<ESC>[m─────────<ESC>[m<ESC>[m┬<ESC>[m<ESC>[m────────────────────────────────────────────────────────────────────────────────────────<ESC>[m<ESC>[m┬<ESC>[m<ESC>[m──────<ESC>[m<ESC>[m╮<ESC>[m
 <ESC>[m│<ESC>[m <ESC>[1mNAME<ESC>[m       <ESC>[m│<ESC>[m <ESC>[1mSOURCE<ESC>[m  <ESC>[m│<ESC>[m <ESC>[1mSUMMARY<ESC>[m                                                                                <ESC>[m│<ESC>[m <ESC>[1mPATH<ESC>[m <ESC>[m│<ESC>[m
 <ESC>[m├<ESC>[m<ESC>[m────────────<ESC>[m<ESC>[m┼<ESC>[m<ESC>[m─────────<ESC>[m<ESC>[m┼<ESC>[m<ESC>[m────────────────────────────────────────────────────────────────────────────────────────<ESC>[m<ESC>[m┼<ESC>[m<ESC>[m──────<ESC>[m<ESC>[m┤<ESC>[m
-<ESC>[m│<ESC>[m assemble   <ESC>[m│<ESC>[m builtin <ESC>[m│<ESC>[m Print the whole report as one record for renderers                                     <ESC>[m│<ESC>[m      <ESC>[m│<ESC>[m
+<ESC>[m│<ESC>[m assemble   <ESC>[m│<ESC>[m builtin <ESC>[m│<ESC>[m Print the report record and warning problem records; --check refuses broken reports    <ESC>[m│<ESC>[m      <ESC>[m│<ESC>[m
 <ESC>[m│<ESC>[m completion <ESC>[m│<ESC>[m builtin <ESC>[m│<ESC>[m Print the shell completion script for bash, zsh, fish or powershell                    <ESC>[m│<ESC>[m      <ESC>[m│<ESC>[m
 <ESC>[m│<ESC>[m config     <ESC>[m│<ESC>[m builtin <ESC>[m│<ESC>[m Get, set and unset the report config, plugin settings included                         <ESC>[m│<ESC>[m      <ESC>[m│<ESC>[m
 <ESC>[m│<ESC>[m evidence   <ESC>[m│<ESC>[m builtin <ESC>[m│<ESC>[m Get, add, set, unset and remove the files findings and pages list and link; prune      <ESC>[m│<ESC>[m      <ESC>[m│<ESC>[m
@@ -180,8 +180,8 @@
 <ESC>[90m╭<ESC>[m<ESC>[90m────────────<ESC>[m<ESC>[90m┬<ESC>[m<ESC>[90m─────────<ESC>[m<ESC>[90m┬<ESC>[m<ESC>[90m────────────────────────────────────────────────<ESC>[m<ESC>[90m┬<ESC>[m<ESC>[90m──────<ESC>[m<ESC>[90m╮<ESC>[m
 <ESC>[90m│<ESC>[m <ESC>[1mNAME<ESC>[m       <ESC>[90m│<ESC>[m <ESC>[1mSOURCE<ESC>[m  <ESC>[90m│<ESC>[m <ESC>[1mSUMMARY<ESC>[m                                        <ESC>[90m│<ESC>[m <ESC>[1mPATH<ESC>[m <ESC>[90m│<ESC>[m
 <ESC>[90m├<ESC>[m<ESC>[90m────────────<ESC>[m<ESC>[90m┼<ESC>[m<ESC>[90m─────────<ESC>[m<ESC>[90m┼<ESC>[m<ESC>[90m────────────────────────────────────────────────<ESC>[m<ESC>[90m┼<ESC>[m<ESC>[90m──────<ESC>[m<ESC>[90m┤<ESC>[m
-<ESC>[90m│<ESC>[m assemble   <ESC>[90m│<ESC>[m builtin <ESC>[90m│<ESC>[m Print the whole report as one record for       <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
-<ESC>[90m│<ESC>[m            <ESC>[90m│<ESC>[m         <ESC>[90m│<ESC>[m renderers                                      <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m assemble   <ESC>[90m│<ESC>[m builtin <ESC>[90m│<ESC>[m Print the report record and warning problem    <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
+<ESC>[90m│<ESC>[m            <ESC>[90m│<ESC>[m         <ESC>[90m│<ESC>[m records; --check refuses broken reports        <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
 <ESC>[90m│<ESC>[m completion <ESC>[90m│<ESC>[m builtin <ESC>[90m│<ESC>[m Print the shell completion script for bash,    <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
 <ESC>[90m│<ESC>[m            <ESC>[90m│<ESC>[m         <ESC>[90m│<ESC>[m zsh, fish or powershell                        <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m
 <ESC>[90m│<ESC>[m config     <ESC>[90m│<ESC>[m builtin <ESC>[90m│<ESC>[m Get, set and unset the report config, plugin   <ESC>[90m│<ESC>[m      <ESC>[90m│<ESC>[m

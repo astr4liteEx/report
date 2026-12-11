@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"time"
@@ -33,6 +34,12 @@ func schemaProblems(m *report.Model, names []report.XName) []report.Problem {
 	return plugin.Check(names, installed, describer(m.Dir).Describe(want))
 }
 
+// checkedProblems is report validate's check: every report rule, then the
+// plugin schemas for the x- names the report uses.
+func checkedProblems(m *report.Model) []report.Problem {
+	return m.Leveled(append(m.Check(), schemaProblems(m, m.XNames())...))
+}
+
 func (e *env) validateCommand() *cobra.Command {
 	var withRecords bool
 	c := &cobra.Command{
@@ -53,7 +60,7 @@ func (e *env) validateCommand() *cobra.Command {
 				return err
 			}
 			defer m.Close()
-			ps := m.Leveled(append(m.Check(), schemaProblems(m, m.XNames())...))
+			ps := checkedProblems(m)
 			if len(args) > 0 {
 				if ps, err = only_(m, ps, args); err != nil {
 					return e.fail(err)
@@ -225,9 +232,19 @@ func (e *env) validateStream() error {
 }
 
 func (e *env) assembleCommand() *cobra.Command {
-	return &cobra.Command{
-		Use:         "assemble",
-		Short:       "Print the whole report as one record for renderers",
+	var check bool
+	c := &cobra.Command{
+		Use:   "assemble",
+		Short: "Print the report record and warning problem records; --check refuses broken reports",
+		Long: "Print the report record for renderers, then one warning problem record for each item\n" +
+			"assembly left out, in report validate's problem order. The stream is total: a broken\n" +
+			"finding, page, scope row or config leaves the rendered report incomplete instead of\n" +
+			"stopping it, and the exit code stays 0.\n\n" +
+			"With --check, run report validate's rules, plugin schemas included, before printing\n" +
+			"anything. An error-level problem writes no report record: only those error problems\n" +
+			"come out, in the same order, and the exit code is 1. Warning-level problems do not\n" +
+			"refuse; the default total stream is printed, with a summary of what a renderer gets.",
+		Example:     "  report assemble\n  report assemble --check",
 		Annotations: io_("", "records"),
 		Args:        cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
@@ -237,11 +254,44 @@ func (e *env) assembleCommand() *cobra.Command {
 			}
 			defer m.Close()
 			e.out = cli.NewOutput(e.stdout, false, true) // one JSON line, on a terminal too
+			if check {
+				var errs []report.Problem
+				for _, p := range checkedProblems(m) {
+					if p.Level == report.Error {
+						errs = append(errs, p)
+					}
+				}
+				if len(errs) > 0 {
+					return e.problems(errs)
+				}
+			}
 			r, warn := m.Assemble()
 			if err := e.out.Write(r); err != nil {
 				return err
 			}
+			if check {
+				warnings := "no warnings"
+				if len(warn) == 1 {
+					warnings = "1 warning"
+				} else if len(warn) > 1 {
+					warnings = fmt.Sprintf("%d warnings", len(warn))
+				}
+				fmt.Fprintf(e.stderr, "report assemble --check: a renderer would get %s, %s and %s; %s\n",
+					count(len(r.Findings), "finding", "findings"), count(len(r.Pages), "page", "pages"),
+					count(len(r.Scope), "scope row", "scope rows"), warnings)
+			}
 			return e.problems(warn)
 		},
 	}
+	c.Flags().BoolVar(&check, "check", false,
+		"Refuse the report record when report validate would find an error-level problem: print those problems and exit 1")
+	return c
+}
+
+// count formats a number with the singular or plural noun.
+func count(n int, one, many string) string {
+	if n == 1 {
+		return fmt.Sprintf("1 %s", one)
+	}
+	return fmt.Sprintf("%d %s", n, many)
 }
