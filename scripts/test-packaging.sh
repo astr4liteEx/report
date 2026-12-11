@@ -44,9 +44,15 @@ archive="$tmp/unpacked/report_snapshot_linux_$arch"
 bash "$archive/install.sh" --bin-dir "$tmp/archive-bin"
 got=$("$tmp/archive-bin/report" version --json)
 case $got in *'"version":"snapshot"'*) ;; *) echo "archive report: unexpected version: $got" >&2; exit 1 ;; esac
+case $("$tmp/archive-bin/report" --describe) in
+*'"version":"snapshot"'*) ;;
+*) echo "archive report --describe does not report snapshot" >&2; exit 1 ;;
+esac
 
 # Keep the old positional destination form working.
 scripts/install.sh "$tmp/source-bin"
 expected=$(git describe --tags --always --dirty --match 'v*' 2>/dev/null || echo dev)
 got=$("$tmp/source-bin/report" version --json)
 case $got in *"\"version\":\"$expected\""*) ;; *) echo "source report: expected $expected, got $got" >&2; exit 1 ;; esac
+desc=$("$tmp/source-bin/report" --describe | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')
+[ "$desc" = "$expected" ] || { echo "source report --describe: $desc, want $expected" >&2; exit 1; }

@@ -58,6 +58,14 @@ if [ "$code" != 1 ] || [ "$got" != "$want" ]; then
 	exit 1
 fi
 
+echo "== conformance"
+runner=${CHAINKIT_CONFORMANCE:-../chainkit/conformance/conformance.py}
+if [ ! -f "$runner" ]; then
+	echo "chainkit conformance runner not found; set CHAINKIT_CONFORMANCE" >&2
+	exit 2
+fi
+python3 "$runner" "$tmp/report" --spec "${runner%/*}/specs/report.json" --allow-blocked
+
 echo "== packaging"
 scripts/test-packaging.sh
 echo "all checks passed"
