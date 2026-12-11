@@ -31,7 +31,8 @@ fi
 (cd "$tmp/one" && sha256sum -c SHA256SUMS)
 for arch in amd64 arm64; do
 	tar -tzf "$tmp/one/report_snapshot_linux_$arch.tar.gz" >"$tmp/contents"
-	for entry in report install.sh .chainkit/package.sh README.md LICENSE; do
+	for entry in report install.sh .chainkit/package.sh README.md LICENSE \
+		schema/report.schema.json schema/finding.schema.json; do
 		grep -Fx "report_snapshot_linux_$arch/$entry" "$tmp/contents" >/dev/null
 	done
 done
