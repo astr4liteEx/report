@@ -6,9 +6,9 @@ package_name=report
 package_builds=("report=./cmd/report")
 # shellcheck disable=SC2034
 package_version_var=main.version
-# report versions keep their v prefix; the archives and `report version` use it.
+# Release archives and binaries use the version without a leading v.
 # shellcheck disable=SC2034
-package_strip_v=0
+package_strip_v=1
 # shellcheck disable=SC2034
 package_files=("README.md=README.md" "LICENSE=LICENSE")
 
