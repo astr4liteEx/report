@@ -118,6 +118,7 @@ For a filled-in example, see [`testdata/fixture`](testdata/fixture); it contains
 | `report finding set <id> <path> <value>...` | Changes one value, given as YAML. The path is a frontmatter key, `sections.<key>` (the text from stdin when no value is given, adding the section if it's missing) or `x-<plugin>.<key>`. Several values make a list: `targets S-12 '{scope: S-20, port: 443}'`. Setting `id` renames the finding, and its file when the name starts with the old ID. Only the lines that change are rewritten. |
 | `report finding unset <id> <path>...` | Removes frontmatter keys, sections and plugin keys. A finding's `id`, `title` and `severity` can't be removed. |
 | `report finding remove <id>...` | Removes findings, after asking on a terminal; elsewhere pass `--yes`. Their evidence files stay. |
+| `report finding table` | Report's six-column inventory table layout. Reads finding records carrying neutral rows in `x-table`, writes the Markdown section **Outdated and unsupported** and its targets, and passes other records on. It never writes a partial table: a row it cannot read is a `table` problem and that finding is left out. See [the table layout](docs/table-layout.md). |
 | `report page get [id...]` | Prints the report's pages of prose, such as an executive summary. `--lines` adds where each page's parts sit in its file; `--assets` is as for findings. |
 | `report page add` | Writes each page record on stdin as a new page file, or one empty page from `--title` (and `--id`). |
 | `report page set <id> <path> <value>...` | Changes a page's `title`, `evidence`, `body` (from stdin when no value is given) or another key. Setting `id` rewrites `pages` and `required_pages` in `report.yaml` too. |
@@ -246,6 +247,7 @@ Both follow the [plugin protocol](docs/plugin-protocol.md), so once on your `PAT
 | [`docs/report-format.md`](docs/report-format.md) | The report folder (`report.yaml`, `scope.csv`, finding files) and every `report validate` rule. |
 | [`docs/plugin-protocol.md`](docs/plugin-protocol.md) | What a plugin must do: naming, `--describe`, records, output, exit codes and how it works with a report. |
 | [`docs/plugin-guide.md`](docs/plugin-guide.md) | How to build a plugin step by step, the checks it should pass, and which SDK functions to use. |
+| [`docs/table-layout.md`](docs/table-layout.md) | report owns the six-column inventory table: the section, columns, the neutral `x-table` rows it reads, and the assetlist row contract. |
 | [`schema/`](schema) | JSON Schemas for each record kind: `finding`, `page`, `scope`, `config`, `evidence`, `problem`, `report`, `command`, `location` and `version`. |
 | [`GLOSSARY.md`](GLOSSARY.md) | The project's terms, as the code and docs use them. |
 

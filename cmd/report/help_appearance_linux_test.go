@@ -50,7 +50,7 @@ func TestHelpAppearance(t *testing.T) {
 			"ls", "new", "page", "scope", "table", "validate", "version",
 			"config get", "config set", "config unset",
 			"evidence get", "evidence add", "evidence set", "evidence unset", "evidence remove", "evidence prune",
-			"finding get", "finding add", "finding set", "finding unset", "finding remove",
+			"finding get", "finding add", "finding set", "finding unset", "finding remove", "finding table",
 			"page get", "page add", "page set", "page unset", "page remove",
 			"scope get", "scope add", "scope set", "scope unset", "scope remove", "scope match",
 		}
