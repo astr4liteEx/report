@@ -2,15 +2,14 @@
 
 # report
 
-**A small report engine, tailored specific to penetration testing**
+**A small report engine for penetration-testing deliverables**
 
 [![CI](https://github.com/astr4liteEx/report/actions/workflows/ci.yml/badge.svg)](https://github.com/astr4liteEx/report/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/astr4liteEx/report/sdk.svg)](https://pkg.go.dev/github.com/astr4liteEx/report/sdk)
 ![Go 1.27](https://img.shields.io/badge/go-1.27-00ADD8?logo=go&logoColor=white)
-![Linux](https://img.shields.io/badge/platform-linux-lightgrey)
+![Linux amd64/arm64](https://img.shields.io/badge/platform-linux%20amd64%20%7C%20arm64-lightgrey)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
-[Overview](#overview) • [Install](#install) • [Quick start](#quick-start) • [Commands](#commands) • [Plugins](#plugins) • [Companion projects](#companion-projects) • [Documentation](#documentation)
+[Overview](#overview) • [Install](#install) • [Quick start](#quick-start) • [Commands](#commands) • [Input and output](#input-and-output) • [Extensions](#extensions) • [Settings](#settings) • [Exit codes](#exit-codes) • [Recipes](#recipes) • [Development](#development) • [License](#license)
 
 </div>
 
@@ -41,23 +40,25 @@ acme-external/
 
 ## Install
 
-**From a local archive:** build or download `report_<version>_linux_<arch>.tar.gz`
-(`amd64` or `arm64`), check it against `SHA256SUMS`, and put `report` on your
-`PATH`; or extract it and run its `install.sh`. The archives are reproducible:
-building the same commit with `scripts/release.sh` gives the same bytes. No
-remote, tag or release is published in the checkout-only phase.
+This release is `v0.3.0`. **From a release archive:** download `report_0.3.0_linux_amd64.tar.gz` (or `report_0.3.0_linux_arm64.tar.gz`) and `SHA256SUMS`, check the checksum, extract the archive and run its installer:
 
-**From a checkout** (Go 1.27): this project is checkout-only for now; there is
-no published module, `go install` path or pkg.go.dev page. Build from this
-checkout and the sibling `sdk/` workspace into `~/.local/bin` (or `$PREFIX/bin`,
-or a folder you pass as an argument):
+```sh
+sha256sum --check --ignore-missing SHA256SUMS
+tar xzf report_0.3.0_linux_amd64.tar.gz
+report_0.3.0_linux_amd64/install.sh --bin-dir ~/.local/bin
+```
+
+The archives are reproducible: building the same commit with `scripts/release.sh` gives the same bytes.
+
+**From a checkout** (Go 1.27): build this checkout and the sibling `sdk/` workspace. `scripts/install.sh` installs `report` into `~/.local/bin`, `$PREFIX/bin`, or a folder you pass:
 
 ```sh
 scripts/install.sh
 ```
 
-`scripts/release.sh --snapshot` builds the same local Linux archives without a
-tag or publication.
+`scripts/release.sh --snapshot` builds the same local Linux archives without a tag or publication.
+
+Part of the [suite](https://github.com/astr4liteEx/suite); once the first release is published, install it with `suite install report`.
 
 > [!IMPORTANT]
 > report is developed and tested on Linux, and releases are Linux only.
@@ -145,6 +146,10 @@ For a filled-in example, see [`testdata/fixture`](testdata/fixture); it contains
 | `report help [command]` | Lists the built-in commands, then the plugins on your `PATH`, each described the same way. A plugin a built-in hides is marked shadowed; one whose `requires` this report doesn't fit is hidden, and `--all` lists it marked incompatible. With a command, prints its usage, as `report <command> --help` does; a plugin's comes from its `--describe` summary and usage. Help about one command is text only; the list with `--json` is how tools find plugins by `roles`, `input` and `output`. |
 | `report version` | Prints the report version, the record schema version and the report format version. |
 
+## Input and output
+
+**Input.** Every command reads the report found from `--report <dir>` if you pass it, then `$REPORT_REPORT_DIR`, then the nearest folder at or above the current one that holds `report.yaml`. To see which one that is, run `report ls --current`. To see which reports a folder holds, run `report ls`. Commands that read records take JSON Lines from stdin.
+
 **Output.** Each command prints a table in a terminal and JSON Lines in a pipe, or when you pass `--json`. In a terminal:
 
 - A list is a bordered table in your terminal's own colours, with severities coloured and a findings table followed by a count per severity.
@@ -154,20 +159,13 @@ For a filled-in example, see [`testdata/fixture`](testdata/fixture); it contains
 
 **Flags.** Flags are GNU-style (`--json`, not `-json`). `--report` and `--json` work on every command, before or after its name. Most commands take flags before, among or after the arguments; the `set` commands take them before the ID, because what follows the ID are values and a value may start with `-`. One of the command's own flags among those values is refused rather than written; put `--` before the ID to write it as a value.
 
-**Picking the report.** report uses `--report <dir>` if you pass it, then `$REPORT_REPORT_DIR`, then the nearest folder at or above the current one that holds `report.yaml`. To see which one that is, run `report ls --current`. To see which reports a folder holds, run `report ls`.
-
 **Problems.** A broken file, an unknown ID or a bad input line is a `problem` record in the output, after the good records, and a line on stderr. In a terminal table you get the stderr line only. Each problem names the `command` that found it. A command that reads records to change the report stops at an error-level problem on its input: it writes nothing, passes the problems on and exits 1. Warnings never stop anything. `report table` is a filter, not a sink: it passes an upstream problem on and still exits 0, so a pipeline that needs the producer's status uses `pipefail` or checks the problem records.
 
 **Versions and completeness.** A command that uses a report-owned or shared record checks its explicit `schema_version` first: a version this report does not know is a `version` problem and no write happens. A missing version is the historical report shape and is still accepted; report does not infer legacy provenance from it. Read the current versions from `report version --json`. A sink can also take `--expect-records N` (`finding add`, `page add`): it refuses the batch unless stdin has exactly N non-blank records, so a producer that died after a clean prefix is caught. The count is for unattended input; `report table` stays a pass-through filter and does not gate or count.
 
-**Exit codes.** `0` means success. `1` means problems in the report, in its input, or in what you asked for, such as an unknown ID or a missing file, a declined confirmation, or a failure such as a write that didn't happen. `2` means a usage error, and only that: wrong flags or arguments, or `remove` without `--yes` off a terminal. `3` means a file changed while report was writing it, such as an editor saving at that moment: report reads every file it read again just before the commit and each target again just before replacing it. A change found before any file is replaced stops the write with nothing written; run the command again. A change in the moment after a target's last read can still be overwritten, and one found after an earlier file was already replaced leaves the journal for the next command to finish. (A stale `--if-rev` is a `rev` problem, exit 1.) A plugin's own exit code passes through `report <plugin>`; `126` means the plugin couldn't be started. When report draws a plugin's tables, a plugin that exits 0 but prints a line that isn't a record gives `1`, and one killed by a signal gives 128 and the signal's number.
-
-> [!TIP]
-> Every command that changes a report keeps the author's comments, quoting and line endings, and is all or nothing: it checks everything first, writes every file it touches or none, and reads every file again just before it commits. A file that changed before any replacement is refused with exit 3 and nothing is written. Use them from scripts in place of editing files by hand.
-
 **Revs.** Finding, page, scope and config records carry a `rev`. Pass it back as `--if-rev` and the write is refused if the thing changed since you read it. `--dry-run` on any write prints what it would do, revs included, and writes nothing.
 
-## Plugins
+## Extensions
 
 When a command isn't built in, `report <command>` runs `report-<command>` from your `PATH` and passes it the arguments unchanged. A plugin is trusted code: it runs with your permissions and is not sandboxed, so install and run only plugins you trust. A `--report` given before the plugin's name reaches it as `$REPORT_REPORT_DIR`. In a terminal, a plugin whose `--describe` says `"output":"records"` prints tables like a built-in: report runs it with its stdout piped through `report table` (its problems stay the stderr lines it printed), unless you pass `--json`, `--help`, `-h` or `--describe`. Output that doesn't start with a record, such as the plugin's own help text, comes through unchanged. A plugin can be anything that reads and writes JSON Lines, such as a scanner importer, a CVSS scorer, a check for your house style or a PDF renderer.
 
@@ -178,9 +176,9 @@ set -o pipefail
 report parse-scan < scan.csv | report scope match --drop-out-of-scope | report finding add
 ```
 
-`parse-scan` is a small demo importer from [`docs/demo/setup.sh`](docs/demo/setup.sh); report doesn't ship it. For ready-made plugins, see [report-plugins](#companion-projects).
+`parse-scan` is a small demo importer from [`docs/demo/setup.sh`](docs/demo/setup.sh); report doesn't ship it. For ready-made plugins, see [report-plugins](https://github.com/astr4liteEx/report-plugins).
 
-Go plugins can use the optional [`sdk`](sdk) module, which depends only on the standard library: `go get github.com/astr4liteEx/report/sdk@latest`. Its version matches report's, so `sdk/v0.2.0` goes with report `v0.2.0`. The plugin below adds `"source": "manual"` to every finding record and passes all other records through unchanged:
+Go plugins can use the optional [`sdk`](sdk) module, which depends only on the standard library. Its version matches report's, so `sdk/v0.3.0` goes with report `v0.3.0`. A plugin outside this checkout requires `github.com/astr4liteEx/report/sdk v0.3.0` in its `go.mod`. The plugin below adds `"source": "manual"` to every finding record and passes all other records through unchanged:
 
 ```go
 package main
@@ -219,37 +217,91 @@ func main() {
 }
 ```
 
-Build it as `report-mark-manual` somewhere on your `PATH`, and `report help` will list it. The same plugin in [Python](sdk-python) uses that SDK, whose version also matches report's; it is `report-sdk` on [PyPI](https://pypi.org/project/report-sdk/). The [plugin guide](docs/plugin-guide.md) walks through building and checking a plugin in any language.
+Build it as `report-mark-manual` somewhere on your `PATH`, and `report help` will list it. The same plugin in [Python](sdk-python) uses the Python SDK in that folder. The [plugin guide](docs/plugin-guide.md) walks through building and checking a plugin in any language.
 
-The public read surface is also the command and record protocol: `report validate --records --json` reads a whole report from one state, and `report version --json` gives its schema versions. The SDK is the plugin wire SDK and caller, not a report read/write library; `internal/report` stays private. A public read adapter, if any, is decided with Q4/A4 in plan 07.1 against a named consumer. See [the read surface](docs/plugin-protocol.md#read-surface).
+The public read surface is the command and record protocol: `report validate --records --json` reads a whole report from one state, and `report version --json` gives its schema versions. The SDK is the plugin wire SDK and caller, not a report read/write library; `internal/report` stays private. See [the read surface](docs/plugin-protocol.md#read-surface).
 
 > [!WARNING]
 > A shell pipeline's exit status is that of its last command. A parser that reports its failure as an error-level `problem` record stops `report finding add` from writing anything; one that just dies partway through can still leave a partial import, and without `set -o pipefail` the pipeline looks fine. When a partial import would cause problems, write the records to a file first: `report-x < in > out.jsonl && report finding add < out.jsonl`.
 
-## Companion projects
-
-report itself stays small: it defines the report format and checks it. Two companion projects build on it:
+Companion projects build on report:
 
 | Project | What it adds |
 | --- | --- |
 | [**report-tui**](https://github.com/astr4liteEx/report-tui) | A text user interface for working on a report without memorising the commands. |
 | [**report-plugins**](https://github.com/astr4liteEx/report-plugins) | Stock plugins for common jobs, ready to put on your `PATH`. |
+| [**prosecheck**](https://github.com/astr4liteEx/prosecheck) | Offline writing checks used by the stock plugin checkers. |
 
-Both follow the [plugin protocol](docs/plugin-protocol.md), so once on your `PATH` they run through report: `report-tui` runs as `report tui`, and `report help` lists each of them.
+report-tui and report-plugins follow the [plugin protocol](docs/plugin-protocol.md), so once on your `PATH` they run through report: `report-tui` runs as `report tui`, and `report help` lists each of them.
 
-> [!NOTE]
-> report-tui and report-plugins are not published yet. They will appear under the same GitHub account, and these links will work once they do.
+## Settings
 
-## Documentation
+A report's settings live in `report.yaml` beside its `scope.csv`. `report new` writes the defaults; `report config get`, `report config set` and `report config unset` read and change them.
 
-| Document | Contents |
+```yaml
+format: 2
+severities: [critical, high, medium, low, info]
+required_sections: [description, remediation, poc]
+sections:
+  remediation: Recommendation
+rules:
+  textBeforeHeading: warning
+x-spag:
+  dialect: gb
+```
+
+| Key | Meaning |
 | --- | --- |
-| [`docs/report-format.md`](docs/report-format.md) | The report folder (`report.yaml`, `scope.csv`, finding files) and every `report validate` rule. |
-| [`docs/plugin-protocol.md`](docs/plugin-protocol.md) | What a plugin must do: naming, `--describe`, records, output, exit codes and how it works with a report. |
-| [`docs/plugin-guide.md`](docs/plugin-guide.md) | How to build a plugin step by step, the checks it should pass, and which SDK functions to use. |
-| [`docs/table-layout.md`](docs/table-layout.md) | report owns the six-column inventory table: the section, columns, the neutral `x-table` rows it reads, and the assetlist row contract. |
-| [`schema/`](schema) | JSON Schemas for each record kind: `finding`, `page`, `scope`, `config`, `evidence`, `problem`, `report`, `command`, `location` and `version`. |
-| [`GLOSSARY.md`](GLOSSARY.md) | The project's terms, as the code and docs use them. |
+| `format` | Report format version; `2` is the version report reads. |
+| `severities` | The allowed levels, most severe first, and the order findings sort in. |
+| `required_sections` | Sections every finding must have and fill. `[]` requires none. |
+| `sections` | Renames the fixed `description`, `remediation` and `poc` headings. |
+| `rules` | Gives a `report validate` rule or a plugin rule `error` or `warning`. |
+| `x-<plugin>` | A plugin's settings. report keeps and edits them; it never reads them. |
+
+Other keys are warned about and never reach the assembled report. Change the config with `report config set` rather than by hand, so a renamed severity or heading is rewritten in every finding that uses it.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| 0 | Success. |
+| 1 | Problems in the report, in its input, or in what you asked for: an unknown ID, a missing file, a declined confirmation, or a write that did not happen. |
+| 2 | Usage error: wrong flags or arguments, or `remove` without `--yes` off a terminal. |
+| 3 | A file changed while report was writing it. Nothing was written; run the command again. |
+
+A plugin's own exit code passes through `report <plugin>`; `126` means the plugin could not be started. When report draws a plugin's tables, a plugin that exits 0 but prints a line that isn't a record gives `1`, and one killed by a signal gives 128 and the signal's number. A stale `--if-rev` is a `rev` problem and exits 1.
+
+> [!TIP]
+> Every command that changes a report keeps the author's comments, quoting and line endings, and is all or nothing: it checks everything first, writes every file it touches or none, and reads every file again just before it commits. A file that changed before any replacement is refused with exit 3 and nothing is written. Use them from scripts in place of editing files by hand.
+
+## Recipes
+
+**Check a report before an export.** `report assemble --check` runs the validation rules first and prints no report record on an error:
+
+```sh
+report assemble --check | report render-md --out ~/share/acme --client "Acme Ltd"
+```
+
+**Copy a finding with its evidence** into another report:
+
+```sh
+report finding get --assets F-003 | jq 'del(.id)' | report finding add --report ../other
+```
+
+**Import scanner output** and match it to scope:
+
+```sh
+set -o pipefail
+report parse-scan < scan.csv | report scope match --drop-out-of-scope | report finding add
+```
+
+**Find the report a folder belongs to**, then validate it:
+
+```sh
+report ls --current
+report validate
+```
 
 ## Development
 
@@ -261,8 +313,21 @@ scripts/release.sh --snapshot   # the Linux release archives from HEAD, into dis
 
 report and the Go SDK are two Go modules; `go.work` puts them in one workspace, so report builds against the SDK in `sdk/`. A release tags both on one commit, `vX.Y.Z` and `sdk/vX.Y.Z`, with `go.mod` requiring that SDK version. The Python SDK (`sdk-python/`) carries the same version in `pyproject.toml`; `scripts/release.sh` checks all of this. `scripts/check.sh` needs `python3` and [`uv`](https://docs.astral.sh/uv/) for it. The SDKs share the conformance cases in [`testdata/sdk`](testdata/sdk).
 
+| Document | Contents |
+| --- | --- |
+| [`docs/report-format.md`](docs/report-format.md) | The report folder (`report.yaml`, `scope.csv`, finding files) and every `report validate` rule. |
+| [`docs/plugin-protocol.md`](docs/plugin-protocol.md) | What a plugin must do: naming, `--describe`, records, output, exit codes and how it works with a report. |
+| [`docs/plugin-guide.md`](docs/plugin-guide.md) | How to build a plugin step by step, the checks it should pass, and which SDK functions to use. |
+| [`docs/table-layout.md`](docs/table-layout.md) | report owns the six-column inventory table: the section, columns, the neutral `x-table` rows it reads, and the assetlist row contract. |
+| [`schema/`](schema) | JSON Schemas for each record kind: `finding`, `page`, `scope`, `config`, `evidence`, `problem`, `report`, `command`, `location` and `version`. |
+| [`GLOSSARY.md`](GLOSSARY.md) | The project's terms, as the code and docs use them. |
+
 The README's GIFs are recorded with [VHS](https://github.com/charmbracelet/vhs) from the tapes in [`docs/demo/`](docs/demo). To re-record one (`quick-start`, `validate` or `pipeline`):
 
 ```sh
 docs/demo/setup.sh && vhs docs/demo/quick-start.tape
 ```
+
+## License
+
+[MIT](LICENSE).
