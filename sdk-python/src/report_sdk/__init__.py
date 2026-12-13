@@ -65,7 +65,7 @@ from ._records import (
 )
 from ._stream import MAX_LINE, Error, LineError, Rec, records
 
-__version__ = "0.2.1"
+__version__ = "0.3.0"
 
 __all__ = [
     "CRITICAL",

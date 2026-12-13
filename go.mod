@@ -7,8 +7,8 @@ toolchain go1.27.5
 require (
 	charm.land/fang/v2 v2.0.1
 	charm.land/lipgloss/v2 v2.0.1
-	github.com/astr4liteEx/chainkit v0.1.0
-	github.com/astr4liteEx/report/sdk v0.2.1
+	github.com/astr4liteEx/chainkit v0.1.1
+	github.com/astr4liteEx/report/sdk v0.3.0
 	github.com/charmbracelet/colorprofile v0.4.2
 	github.com/charmbracelet/x/ansi v0.11.6
 	github.com/charmbracelet/x/term v0.2.2
@@ -20,7 +20,7 @@ require (
 )
 
 require (
-	github.com/astr4liteEx/chainkit v0.1.0
+	github.com/astr4liteEx/chainkit v0.1.1
 	github.com/charmbracelet/ultraviolet v0.0.0-20260205113103-524a6607adb8 // indirect
 	github.com/charmbracelet/x/exp/charmtone v0.0.0-20250603201427-c31516f43444 // indirect
 	github.com/charmbracelet/x/termios v0.1.1 // indirect

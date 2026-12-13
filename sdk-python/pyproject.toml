@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "report-sdk"
-version = "0.2.1"
+version = "0.3.0"
 description = "The Python implementation of the report plugin protocol"
 readme = "README.md"
 license = "MIT"
