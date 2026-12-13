@@ -58,7 +58,7 @@ scripts/install.sh
 
 `scripts/release.sh --snapshot` builds the same local Linux archives without a tag or publication.
 
-Part of the [suite](https://github.com/astr4liteEx/suite); once the first release is published, install it with `suite install report`.
+Part of the [suite](https://github.com/astr4liteEx/suite); install it with `suite install report`.
 
 > [!IMPORTANT]
 > report is developed and tested on Linux, and releases are Linux only.
