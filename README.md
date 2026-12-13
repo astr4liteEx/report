@@ -45,7 +45,7 @@ This release is `v0.3.0`. **From a release archive:** download `report_0.3.0_lin
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
 tar xzf report_0.3.0_linux_amd64.tar.gz
-report_0.3.0_linux_amd64/install.sh --bin-dir ~/.local/bin
+sh report_0.3.0_linux_amd64/install.sh --bin-dir ~/.local/bin
 ```
 
 The archives are reproducible: building the same commit with `scripts/release.sh` gives the same bytes.
